@@ -6,6 +6,73 @@
 
 ---
 
+## Status pelaksanaan
+
+| Tahap | Isi | Status |
+|---|---|---|
+| 1 | `docs/ANGKA_RESMI.md` → versi dataset EE; dua versi lama diarsipkan | ✅ 2026-11-25 |
+| 2 | Pindahkan `TA_Meet/` (8,4 GB) + `dataset_backup*.tar` (7,6 GB) keluar repo | ✅ 2026-11-25 |
+| 3 | Bersihkan sampah root (`'`, `Untitled*`, `Welcome to Engram.md`, log graphify, `.qodo/`) | ✅ 2026-11-25 |
+| 4 | GUI resmi = `app_hasil_ee.py` (exp_004); `app.py` ditandai LEGACY | ✅ 2026-11-25 |
+| 9b | **Regenerasi Gambar 3.1 dan 3.2 agar sesuai pipeline dataset EE** | ✅ 2026-11-25 |
+| 5–8, 10–12 | Hapus skrip mati, LICENSE, CI, dll. | ⬜ belum |
+
+### Temuan baru saat tahap 9b
+
+Dua gambar Bab III yang tercetak di naskah ternyata **menggambarkan dataset lama**,
+bukan dataset EE. Ini tidak terdeteksi pada audit awal karena pemeriksaan hanya
+mencocokkan *keberadaan* berkas, bukan *isi* gambar.
+
+| Gambar | Isi yang salah | Seharusnya |
+|---|---|---|
+| **3.1 Arsitektur** | "checkpoint terbaik (epoch 44)" (dari `checkpoints_qa`), "**loss komposit (MAE + MSE + gradien)**", input `24×24`, output `96×96` | epoch 19 (`exp_004`), **loss L1**, `64×64 → 256×256` |
+| **3.2 Pipeline** | 15 tahap: "Cloud masking **QA_PIXEL**", `configs/exp_001.yaml`, `preprocess_java_patches.py`, `evaluate_final.py`, "Inferensi 20 scene", "**Mosaik + gap-fill**", "**Peta suhu Jawa**", patch `< 80 %` | 10 tahap sesuai §3.9: **tanpa QA_PIXEL**, `exp_004`, `preprocess_ee_patches.py`, `evaluate_ee_patches.py`, **tanpa mosaik**, patch `< 90 %` |
+
+Akibatnya, naskah Bab III menyatakan "tanpa QA_PIXEL" dan "mosaik Jawa tidak
+dihasilkan", sementara gambarnya justru menampilkan cloud masking QA_PIXEL dan peta
+mosaik Jawa. Gambar dan teks saling bertentangan — dan gambarnya yang salah.
+
+**Perbaikan:** kedua skrip gambar ditulis ulang agar seluruh angka/istilah dibaca dari
+artefak (`configs/exp_004.yaml`, checkpoint `exp_004`, `ee_256_split.json`,
+`analisis_bab4.json`), bukan ditulis manual. Skrip kini juga menyimpan **seluruh teks
+yang digambar** ke sidecar JSON (`teks`), sehingga isi gambar dapat diperiksa tanpa
+membuka PNG. Dua unit test baru (`tests/test_figure_text_parity.py`) menolak
+munculnya istilah dataset lama pada gambar.
+
+### Temuan tambahan saat verifikasi tahap 9b
+
+**a. Repo publikasi gagal 7 tes pada salinan bersih.** Penyebabnya bukan kode, tetapi
+tes yang bergantung pada artefak di-`.gitignore` tanpa penanda skip, ditambah satu tes
+yang memaku path absolut mesin penulis:
+
+| Tes | Masalah | Perbaikan |
+|---|---|---|
+| `test_demo_bundle` (2) | butuh `dataset/raw/…/ST_B10.tif` | `skipif` bila scene tidak ada |
+| `test_gui_smoke` QC (2) | idem | `skipif` |
+| `test_panel_qc_dua_varian` | idem | `skipif` |
+| `test_figure_text_parity` arsitektur | butuh checkpoint `exp_004` | `skipif` |
+| `test_penulis_vault_menunjuk_di_dalam_repo` | memaku `endswith("/TA/Anthel")` — mustahil lulus di checkout lain | diubah memeriksa **relasi** (vault di dalam root repo) |
+
+Hasil: repo publikasi **283 passed, 26 skipped, 0 failed**; repo kerja **318 passed**.
+
+**b. Tes menulis catatan ke dalam repo.** `experiment_tracker` membuat
+`Obsidian/08_Experiments/` setiap kali tes berjalan, sehingga salinan bersih langsung
+kotor (`git status` → `?? Obsidian/`). Ditambahkan ke `.gitignore` repo publikasi.
+
+**c. Satu tes sempat gagal intermiten** (`test_gui_mode_demo_tanpa_exception`, `OSError`)
+pada satu dari empat kali eksekusi penuh, dan lulus pada eksekusi berikutnya. Belum
+berhasil direproduksi; dicatat sebagai **flake** yang perlu diawasi, bukan sebagai
+kegagalan tetap.
+
+### Temuan tambahan yang belum dikerjakan
+
+**Gambar 4.4 (antarmuka purwarupa) masih tangkapan layar GUI lama.** Berkas
+`gambar_4_4_gui.png` bertanggal 5 Nov, diambil dari `localhost:8501` — yaitu
+`frontend/app.py` (dataset Landsat 9, menampilkan "win-rate 99,96 % · 24.593 patch").
+Perlu tangkapan layar baru dari `app_hasil_ee.py` (port 8502).
+
+---
+
 ## Ringkasan
 
 | Kategori | Temuan | Kritis | Tinggi | Sedang | Rendah |

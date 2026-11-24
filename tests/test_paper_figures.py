@@ -16,7 +16,7 @@ import pytest
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BACKEND = os.path.join(PROJECT_ROOT, "backend")
-CKPT_MAIN = os.path.join(PROJECT_ROOT, "outputs", "checkpoints", "best_model.pth")
+CKPT_MAIN = os.path.join(PROJECT_ROOT, "outputs", "checkpoints", "exp_004", "best_model.pth")
 
 
 def _run(script, *extra, timeout=500):
@@ -41,7 +41,10 @@ def test_diagram_arsitektur_dibuat_dari_checkpoint(tmp_path):
     assert meta["num_residual_blocks"] == 8
     assert meta["features"] == 64
     assert meta["upscale_factor"] == 4
-    assert meta["ckpt_epoch"] == 38
+    # model resmi exp_004 (bukan checkpoint dataset lama, epoch 38)
+    assert meta["ckpt_epoch"] == 19
+    assert meta["patch_size_hr"] == 256 and meta["patch_size_lr"] == 64
+    assert meta["loss"] == "l1"
     assert os.path.getsize(os.path.join(tmp_path, png[0])) > 20_000
 
 
@@ -100,21 +103,26 @@ def test_figure_uji_berpasangan_4_panel(tmp_path):
     assert pairs["main vs bicubic"]["mean_diff_db"] == pytest.approx(5.305, abs=0.01)
 
 
-def test_diagram_alur_pipeline_15_tahap(tmp_path):
+def test_diagram_alur_pipeline_10_tahap(tmp_path):
+    """Alur pipeline harus sama dengan daftar 10 tahap di Bab III §3.9 (dataset EE)."""
     res = _run("make_pipeline_diagram.py", "--outdir", str(tmp_path), "--dpi", "100")
     assert res.returncode == 0, res.stdout[-600:] + res.stderr[-400:]
     png = [p for p in os.listdir(tmp_path) if p.endswith(".png")]
     js = [p for p in os.listdir(tmp_path) if p.endswith(".json")]
     assert png and js, os.listdir(tmp_path)
     meta = json.loads(open(os.path.join(tmp_path, js[0]), encoding="utf-8").read())
-    assert meta["n_steps"] == 15
+    assert meta["n_steps"] == 10
     # setiap tahap harus menunjuk sumber kode/artefak nyata (bukan ilustrasi kosong)
     assert all(s.get("source") for s in meta["steps"])
     srcs = " ".join(s["source"] for s in meta["steps"])
-    assert "cloud_masking.py" in srcs and "residual_thermal_sr.py" in srcs
-    assert any("EXP-006" in c or "DEC-006" in c for c in meta["conventions"])
+    assert "preprocess_ee_patches.py" in srcs and "residual_thermal_sr.py" in srcs
+    assert any("DEC-021" in c for c in meta["conventions"])
 
 
+@pytest.mark.skipif(
+    not os.path.exists(os.path.join(PROJECT_ROOT, "dataset", "raw", "landsat_java",
+                                    "LC91170642023270LGN00_ST_B10.tif")),
+    reason="scene Landsat mentah tidak ada (dataset/raw di-gitignore)")
 def test_panel_qc_dua_varian(tmp_path):
     res = _run("make_qc_figure.py", "--outdir", str(tmp_path), "--tile", "128",
                "--dpi", "100")

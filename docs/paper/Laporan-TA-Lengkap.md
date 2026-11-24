@@ -179,11 +179,12 @@ Lampiran
 | Tabel 3.2 | Wilayah sampel dan pembagian data | … |
 | Tabel 3.3 | Spesifikasi dataset patch | … |
 | Tabel 3.4 | Hyperparameter pelatihan | … |
+| Tabel 3.5 | Metrik dan maknanya | … |
 | Tabel 4.1 | Lingkungan dan biaya komputasi | … |
 | Tabel 4.2 | Perbandingan kuantitatif seluruh metode pada 904 patch uji | … |
 | Tabel 4.3 | Hasil uji berpasangan Wilcoxon antar-metode | … |
 | Tabel 4.4 | PSNR menurut kelompok tekstur patch | … |
-| Tabel 4.5 | PSNR per tanggal uji | … |
+| Tabel 4.5 | PSNR per tanggal uji (5 tanggal, Jawa Timur) | … |
 | Tabel 4.6 | Tiga patch representatif | … |
 | Tabel 4.7 | Perbandingan ukuran model dan biaya | … |
 
@@ -192,11 +193,11 @@ Lampiran
 | Nomor | Nama Gambar | Halaman |
 |---|---|---|
 | Gambar 3.1 | Arsitektur ResidualThermalSR | … |
-| Gambar 3.2 | Alur pipeline penelitian | … |
-| Gambar 4.1 | Kurva pelatihan model utama | … |
-| Gambar 4.2 | Perbandingan kualitatif: LR, bicubic, SR, dan peta galat | … |
+| Gambar 3.2 | Alur pipeline penelitian (10 tahap, sesuai urutan pada teks) | … |
+| Gambar 4.1 | Kurva loss pelatihan dan validasi model utama | … |
+| Gambar 4.2 | Perbandingan kualitatif: input LR, bicubic, SR model, dan peta galat | … |
 | Gambar 4.3 | Distribusi selisih PSNR per patch | … |
-| Gambar 4.4 | Antarmuka purwarupa | … |
+| Gambar 4.4 | Antarmuka purwarupa: hasil SR per ubin dan metrik kualitas | … |
 
 ## j. Daftar Simbol
 
@@ -1139,15 +1140,25 @@ baseline.
 
 ## 3.9 Alur Penelitian
 
-**Gambar 3.2** Alur pipeline penelitian
+**Gambar 3.2** Alur pipeline penelitian (10 tahap, sesuai urutan pada teks berikut)
 
 ![Gambar 3.2 Pipeline](gambar/gambar_3_2_pipeline.png)
 
-Alur: (1) unduh dataset bersama → (2) audit kualitas (cakupan, NDVI, satuan) →
-(3) konversi DN→°C dan masking → (4) pad grid dan ekstraksi patch 256 dengan stride
-128 → (5) pembentukan LR bicubic 4× → (6) split spasial per provinsi → (7) pelatihan
-empat arsitektur → (8) evaluasi bermask dengan empat metode pembanding → (9) uji
-berpasangan dan analisis tekstur → (10) penyajian pada purwarupa.
+Alur penelitian berjalan dalam sepuluh tahap yang sama dengan penomoran pada
+Gambar 3.2: (1) unduh dataset bersama → (2) audit kualitas (cakupan area, keabsahan
+NDVI, satuan suhu) → (3) konversi DN→°C dan masking berbasis rentang fisik →
+(4) pad grid dan ekstraksi patch 256 dengan stride 128 → (5) pembentukan LR dengan
+degradasi bicubic 4× → (6) split spasial per provinsi → (7) pelatihan empat
+arsitektur (satu model usulan dan tiga pembanding) → (8) evaluasi bermask terhadap
+tiga baseline interpolasi (nearest, bilinear, bicubic) dan tiga model pembanding →
+(9) uji berpasangan Wilcoxon dan analisis tekstur → (10) penyajian pada purwarupa
+beserta penyimpanan artefak angka.
+
+Setiap kotak pada Gambar 3.2 mencantumkan berkas atau artefak yang menjadi
+sumbernya, sehingga alur pada gambar dapat ditelusuri langsung ke kode. Diagram
+dihasilkan oleh `backend/scripts/make_pipeline_diagram.py`, dan angka yang tercetak
+di dalamnya (jumlah patch, PSNR) dibaca dari `dataset/splits/ee_256_split.json` serta
+`results/exp_004/analisis_bab4.json` — bukan ditulis manual.
 
 ## 3.10 Reproduksibilitas dan Lingkungan Komputasi
 
@@ -1482,7 +1493,7 @@ bukan pada satu ubin, dan pemisahan ini ditampilkan secara eksplisit di antarmuk
 
 **Gambar 4.4** Antarmuka purwarupa: hasil SR per ubin dan metrik kualitas
 
-![Gambar 4.4 Antarmuka purwarupa ThermalSR](gambar/gambar_4_5_gui.png)
+![Gambar 4.4 Antarmuka purwarupa ThermalSR](gambar/gambar_4_4_gui.png)
 
 Tangkapan layar memperlihatkan alur satu ubin: input LR, keluaran SR 4×, dan peta
 selisih terhadap HR, beserta metrik tile. Sidebar menampilkan checkpoint dan status

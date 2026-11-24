@@ -12,6 +12,12 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 
 APP = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend", "app.py"))
 
+_SCENE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "dataset", "raw",
+                                      "landsat_java", "LC91170642023270LGN00_ST_B10.tif"))
+perlu_scene = pytest.mark.skipif(
+    not os.path.exists(_SCENE),
+    reason="scene Landsat mentah tidak ada (dataset/raw di-gitignore)")
+
 
 @pytest.fixture(scope="module")
 def app_test():
@@ -41,6 +47,7 @@ def test_peta_tab_has_render_button(app_test):
     assert any("render ulang peta" in l.lower() for l in labels), labels
 
 
+@perlu_scene
 def test_qc_panel_cloud_mask_terlihat(app_test):
     """Panel Quality Control Citra (cloud mask) muncul di alur utama.
 
@@ -52,6 +59,7 @@ def test_qc_panel_cloud_mask_terlihat(app_test):
     assert "cloud mask" in teks.lower()
 
 
+@perlu_scene
 def test_qc_state_tersimpan_di_session(app_test):
     """Keputusan QC (valid fraction + ambang) disimpan untuk gerbang metrik."""
     qc = app_test.session_state.get("cloud_qc")

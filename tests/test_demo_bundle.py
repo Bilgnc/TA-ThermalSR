@@ -17,10 +17,17 @@ BACKEND = os.path.join(PROJECT_ROOT, "backend")
 sys.path.insert(0, BACKEND)
 FRONTEND = os.path.join(PROJECT_ROOT, "frontend")
 
+_SCENE = os.path.join(PROJECT_ROOT, "dataset", "raw", "landsat_java",
+                      "LC91170642023270LGN00_ST_B10.tif")
+perlu_scene = pytest.mark.skipif(
+    not os.path.exists(_SCENE),
+    reason="scene Landsat mentah tidak ada (dataset/raw di-gitignore)")
+
 
 # --------------------------------------------------------------------------- #
 #  1. demo_prep.py benar-benar menghasilkan bundel + verifikasi lulus
 # --------------------------------------------------------------------------- #
+@perlu_scene
 def test_demo_prep_menghasilkan_bundel_terverifikasi(tmp_path):
     out = tmp_path / "demo_bundle"
     res = subprocess.run(
@@ -43,6 +50,7 @@ def test_demo_prep_menghasilkan_bundel_terverifikasi(tmp_path):
     assert "°C" in (out / "notes" / "ASET_DEMO.txt").read_text(encoding="utf-8")
 
 
+@perlu_scene
 def test_demo_prep_membuat_tile_lr_hr_mask(tmp_path):
     out = tmp_path / "bundle2"
     res = subprocess.run(

@@ -238,10 +238,21 @@ def test_requirements_linux_konsisten_dengan_lock():
 #  5. Regresi jalur vault: penulis note harus di dalam repo
 # --------------------------------------------------------------------------- #
 def test_penulis_vault_menunjuk_di_dalam_repo():
+    """Catatan eksperimen harus ditulis DI DALAM repo, bukan di path absolut mesin penulis.
+
+    Sebelumnya tes ini memaku path literal ".../TA/Anthel", sehingga selalu gagal
+    pada salinan repo di mesin lain (mis. yang diperiksa pembimbing). Yang benar
+    adalah memeriksa relasi: vault berada di dalam root repo, di bawah
+    `Obsidian/08_Experiments`.
+    """
     from src.data.preprocessing_logger import _project_root
     from src.utils.experiment_tracker import _obsidian_dir
 
-    assert str(_project_root()).replace("\\", "/").endswith("/TA/Anthel")
-    assert str(_obsidian_dir()).replace("\\", "/").endswith(
-        "/TA/Anthel/Obsidian/08_Experiments"), str(_obsidian_dir())
-    assert os.path.isdir(str(_obsidian_dir()))
+    root = _project_root().resolve()
+    vault = _obsidian_dir().resolve()
+
+    assert root in vault.parents, f"vault {vault} di luar root repo {root}"
+    assert vault.name == "08_Experiments", vault
+    assert vault.parent.name == "Obsidian", vault
+    # induk vault boleh belum ada (dibuat saat eksperimen pertama), root harus ada
+    assert root.is_dir()

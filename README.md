@@ -237,6 +237,14 @@ python backend/scripts/gambar_bab4_ee.py     # → gambar Bab IV
 pytest -q
 ```
 
+Hasil yang diharapkan pada salinan bersih (tanpa dataset, checkpoint, dan vault):
+**283 passed, 26 skipped, 0 failed**. Tes yang memerlukan artefak di-`.gitignore`
+(dataset mentah, checkpoint, `demo_bundle/`, vault Obsidian) otomatis **skip**, bukan
+gagal — jadi bila muncul kegagalan, itu benar-benar masalah kode, bukan artefak yang
+hilang.
+
+Pada mesin yang lengkap (punya dataset dan checkpoint) hasilnya **318 passed**.
+
 ---
 
 ## 6. Hyperparameter

@@ -85,6 +85,8 @@ EXTRA = [
     # arsip angka dataset lama — dirujuk oleh docs/ANGKA_RESMI.md
     "docs/_ARSIP_ANGKA_RESMI_dataset_lama_20261031.md",
     "docs/_ARSIP_ANGKA_RESMI_20261029.md",
+    # uji penjaga teks gambar (dibuat 2026-11-25)
+    "tests/test_figure_text_parity.py",
 ]
 
 RESULTS = [
@@ -109,7 +111,7 @@ FIGURES = [
     ("Obsidian/10_Paper/gambar/gambar_4_1_kurva_latih_ee.png", "docs/gambar/gambar_4_1_kurva_latih_ee.png"),
     ("Obsidian/10_Paper/gambar/gambar_4_2_perbandingan_ee.png", "docs/gambar/gambar_4_2_perbandingan_ee.png"),
     ("Obsidian/10_Paper/gambar/gambar_4_3_uji_berpasangan_ee.png", "docs/gambar/gambar_4_3_uji_berpasangan_ee.png"),
-    ("Obsidian/10_Paper/gambar/gambar_4_5_gui.png", "docs/gambar/gambar_4_5_gui.png"),
+    ("Obsidian/10_Paper/gambar/gambar_4_4_gui.png", "docs/gambar/gambar_4_4_gui.png"),
 ]
 
 

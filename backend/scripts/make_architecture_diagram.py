@@ -2,11 +2,19 @@
 
 Diagram digambar dari struktur kode NYATA `backend/src/models/residual_thermal_sr.py`
 (head → residual blocks → PixelShuffle → residual head → penjumlahan basis bicubic),
-bukan ilustrasi umum. Angka parameter dibaca dari checkpoint model utama.
+bukan ilustrasi umum.
+
+Angka pada diagram dibaca dari artefak, bukan ditulis manual:
+  * jumlah parameter, blok, kanal, skala  → checkpoint + config
+  * ukuran patch LR/HR                    → config (`data.patch_size_*`)
+  * jenis loss dan optimizer              → config (`training.loss/optimizer`)
+  * epoch checkpoint                      → isi checkpoint
+
+Default memakai model RESMI (exp_004) agar gambar Bab III sesuai angka Bab IV.
 
 Usage:
     python backend/scripts/make_architecture_diagram.py
-    python backend/scripts/make_architecture_diagram.py --ckpt outputs/checkpoints/best_model.pth
+    python backend/scripts/make_architecture_diagram.py --ckpt outputs/checkpoints/exp_004/best_model.pth
 """
 from __future__ import annotations
 
@@ -16,14 +24,46 @@ import os
 import sys
 from datetime import datetime
 
+import yaml
+
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+_LABEL_LOSS = {
+    "l1": "L1 (MAE) bermask",
+    "mse": "MSE bermask",
+    "composite": "komposit (MAE + MSE + gradien)",
+}
+
+
+def _baca_config(path: str) -> dict:
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return yaml.safe_load(fh) or {}
+    except OSError:
+        return {}
+
+
+def _angka_id(x) -> str:
+    """Format angka gaya Indonesia: 0.0005 -> 5x10^-4, 0.06 -> 0,06."""
+    if x is None:
+        return "—"
+    if x == 0:
+        return "0"
+    if abs(x) < 1e-3:
+        mant, eks = f"{x:.0e}".split("e")
+        sup = {c: s for c, s in zip("0123456789-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻")}
+        return f"{int(mant)}×10" + "".join(sup[c] for c in str(int(eks)))
+    return f"{x:g}".replace(".", ",")
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ckpt", default="outputs/checkpoints/best_model.pth")
+    ap.add_argument("--ckpt", default="outputs/checkpoints/exp_004/best_model.pth")
+    ap.add_argument("--config", default="configs/exp_004.yaml")
     ap.add_argument("--outdir", default="results/figures")
     ap.add_argument("--dpi", type=int, default=300)
+    ap.add_argument("--dump-teks", action="store_true",
+                    help="cetak semua teks yang digambar (audit gambar vs naskah)")
     args = ap.parse_args()
 
     import matplotlib
@@ -33,6 +73,16 @@ def main() -> int:
     import torch
 
     from src.models.residual_thermal_sr import ResidualThermalSR
+
+    # --- Patch size, loss, optimizer: dari berkas config (bukan hardcode) ---
+    fcfg = _baca_config(args.config)
+    dcfg = fcfg.get("data", {}) or {}
+    tcfg = fcfg.get("training", {}) or {}
+    lr_px = int(dcfg.get("patch_size_lr", 64))
+    hr_px = int(dcfg.get("patch_size_hr", 256))
+    loss_name = str(tcfg.get("loss", "l1")).lower()
+    opt_name = str(tcfg.get("optimizer", "adamw")).upper()
+    lr_txt = _angka_id(tcfg.get("learning_rate"))
 
     # --- Baca konfigurasi & jumlah parameter dari checkpoint asli ---
     cfg, n_params, epoch = {}, None, None
@@ -79,7 +129,7 @@ def main() -> int:
     hb = 0.95
 
     # --- cabang utama (atas) ---
-    box(0.25, ytop, 1.9, hb, f"Input LR\n{24 if scale == 4 else 32}×{24 if scale == 4 else 32} px\n({in_ch} kanal suhu)")
+    box(0.25, ytop, 1.9, hb, f"Input LR\n{lr_px}×{lr_px} px\n({in_ch} kanal suhu)")
     arrow(2.15, ytop + hb / 2, 2.55, ytop + hb / 2)
     box(2.55, ytop, 1.95, hb, f"Konv 3×3\n{in_ch} → {feats}\n+ ReLU")
     arrow(4.5, ytop + hb / 2, 4.9, ytop + hb / 2)
@@ -91,11 +141,11 @@ def main() -> int:
     arrow(10.1, ytop + hb / 2, 10.5, ytop + hb / 2)
     box(10.5, ytop, 1.9, hb, f"Konv 3×3\n{feats} → 1\n(residual head)")
     arrow(12.4, ytop + hb / 2, 12.8, ytop + hb / 2)
-    box(12.8, ytop, 1.95, hb, f"Koreksi\n{scale_r:.2f} · tanh(·)", fc="#fee2e2", ec="#b91c1c")
+    box(12.8, ytop, 1.95, hb, f"Koreksi\n{_angka_id(scale_r)} · tanh(·)", fc="#fee2e2", ec="#b91c1c")
 
     # --- cabang basis bicubic (bawah) ---
     ybot = 1.55
-    box(12.8, ybot, 1.95, hb, f"Basis\nbicubic {scale}×\n({96 if scale == 4 else 128}×{96 if scale == 4 else 128})",
+    box(12.8, ybot, 1.95, hb, f"Basis\nbicubic {scale}×\n({hr_px}×{hr_px})",
         fc="#f1f5f9", ec="#475569")
     # panah dari input ke cabang basis
     ax.add_patch(FancyArrowPatch((1.2, ytop), (1.2, ybot + hb / 2),
@@ -114,21 +164,27 @@ def main() -> int:
                                  mutation_scale=11, linewidth=1.1, color="#b91c1c"))
     ax.add_patch(FancyArrowPatch((13.75, ybot + hb), (12.95, 2.95), arrowstyle="-|>",
                                  mutation_scale=11, linewidth=1.1, color="#475569"))
-    box(6.0, 2.5, 2.3, 0.9, f"Clamp [0, 1]\n→ Output SR\n{96 if scale == 4 else 128}×{96 if scale == 4 else 128} px",
+    box(6.0, 2.5, 2.3, 0.9, f"Clamp [0, 1]\n→ Output SR\n{hr_px}×{hr_px} px",
         fc="#e8f0fe", ec="#1a56db")
     arrow(11.6, 2.95, 8.3, 2.95)
 
     ax.text(0.25, 4.85, "ResidualThermalSR — Residual CNN + PixelShuffle (basis bicubic + koreksi terbatas)",
             fontsize=11.5, fontweight="bold")
     ax.text(0.25, 4.55,
-            f"{ptest} parameter · upscale {scale}× · checkpoint terbaik (epoch {epoch}) · loss komposit (MAE + MSE + gradien)",
+            f"{ptest} parameter · upscale {scale}× · checkpoint terbaik epoch {epoch} · "
+            f"loss {_LABEL_LOSS.get(loss_name, loss_name)} · optimizer {opt_name} (lr {lr_txt})",
             fontsize=8.8, color="#334155")
-    ax.text(0.25, 0.55,
-            "Head residual di-inisialisasi NOL: pada epoch 0 keluaran model identik dengan baseline bicubic, "
-            "lalu model hanya mempelajari koreksi (dibatasi tanh × 0,06) — mencegah kolaps dan\n"
-            "membuat perbandingan vs bicubic apples-to-apples. Paralel konseptual dengan 'PreNet' pada "
+    ax.text(0.25, 0.80,
+            "Head residual di-inisialisasi NOL: pada epoch 0 keluaran model identik dengan baseline bicubic, lalu model\n"
+            "hanya mempelajari koreksi, dibatasi tanh × "
+            f"{_angka_id(scale_r)} ≈ ±{scale_r * 100:.0f} °C pada skala normalisasi 100 °C. Batas ini mencegah kolaps\n"
+            "dan membuat perbandingan vs bicubic apples-to-apples. Paralel konseptual dengan 'PreNet' pada\n"
             "CS-Diffusion (Chen dkk., 2024) yang juga menyempurnakan masukan hasil interpolasi bicubic.",
-            fontsize=8, color="#334155")
+            fontsize=8, color="#334155", linespacing=1.45)
+
+    # Kumpulkan seluruh teks yang benar-benar tercetak di gambar, supaya isi
+    # gambar dapat diperiksa tanpa membuka PNG (audit naskah vs gambar).
+    teks = [s.get_text() for s in ax.texts] + [s.get_text() for s in fig.texts]
 
     os.makedirs(args.outdir, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M")
@@ -137,20 +193,27 @@ def main() -> int:
     plt.close(fig)
 
     meta = {"generated_at": datetime.now().isoformat(timespec="seconds"),
-            "checkpoint": args.ckpt, "ckpt_epoch": epoch,
+            "checkpoint": args.ckpt, "config": args.config, "ckpt_epoch": epoch,
             "in_channels": in_ch, "num_residual_blocks": blocks,
             "features": feats, "upscale_factor": scale,
+            "patch_size_lr": lr_px, "patch_size_hr": hr_px,
+            "loss": loss_name, "optimizer": str(tcfg.get("optimizer", "adamw")).lower(),
+            "learning_rate": tcfg.get("learning_rate"),
             "residual_scale": scale_r, "n_params": n_params,
             "source_of_truth": "backend/src/models/residual_thermal_sr.py (forward)",
-            "figure": png}
+            "teks": teks, "figure": png}
     jp = os.path.join(args.outdir, f"arsitektur_residual_thermal_sr_{stamp}.json")
     with open(jp, "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2)
 
     print(f"Diagram : {png}")
     print(f"Metadata: {jp}")
+    if args.dump_teks:
+        print("--- teks pada gambar ---")
+        for s in teks:
+            print("  | " + s.replace("\n", " / "))
     print(f"Parameter: {ptest} | blocks={blocks} | features={feats} | scale={scale}× "
-          f"| residual_scale={scale_r}")
+          f"| residual_scale={scale_r} | patch {lr_px}->{hr_px} | loss={loss_name} | opt={opt_name}")
     return 0
 
 

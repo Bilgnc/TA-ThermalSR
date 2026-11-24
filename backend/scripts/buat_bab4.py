@@ -556,7 +556,7 @@ ini; fungsinya demonstrasi dan verifikasi manual oleh pembimbing.
 
 **Gambar 4.5** Antarmuka purwarupa: hasil SR per ubin dan metrik kualitas
 
-![Gambar 4.5 Antarmuka purwarupa ThermalSR](gambar/gambar_4_5_gui.png)
+![Gambar 4.5 Antarmuka purwarupa ThermalSR](gambar/gambar_4_4_gui.png)
 
 Tangkapan layar memperlihatkan alur satu ubin: **input LR 128×128**, **keluaran
 SR 4× 512×512**, dan **peta selisih terhadap HR**. Di bawahnya ditampilkan

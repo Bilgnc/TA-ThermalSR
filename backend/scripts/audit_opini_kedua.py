@@ -31,7 +31,7 @@ FIGURES = [
     ("Gambar 4.2", "gambar_4_2_perbandingan.png", "Perbandingan kualitatif antar-model"),
     ("Gambar 4.3", "gambar_4_3_uji_berpasangan.png", "Distribusi selisih PSNR per patch"),
     ("Gambar 4.4", "gambar_4_4_peta_jawa.png", "Peta suhu permukaan Jawa hasil SR 4x"),
-    ("Gambar 4.5", "gambar_4_5_gui.png", "Antarmuka purwarupa"),
+    ("Gambar 4.5", "gambar_4_4_gui.png", "Antarmuka purwarupa"),
 ]
 
 
