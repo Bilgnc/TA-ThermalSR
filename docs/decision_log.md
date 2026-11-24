@@ -311,11 +311,12 @@ Evidence: Catatan bimbingan 2026-11-16 poin 4
 Supervisor approval: YES (arahan langsung)
 Impact on code: branch `codex/<topik>` (bukan `main`), dokumen pemetaan persamaan ↔ fungsi (path:line)
 Impact on paper: Bab II (landasan teori) ↔ Bab III/IV (implementasi)
-Status: **SELESAI 2026-11-25** — repository publik
-https://github.com/Bilgnc/TA-ThermalSR (branch `main`, 235 berkas)
+Status: **SELESAI 2026-11-25** — repository **private**
+https://github.com/Bilgnc/TA-ThermalSR (branch `main`, 236 berkas)
 Isi: kode model + pembanding, pipeline, konfigurasi, tes, naskah lengkap, dan tabel
 pemetaan persamaan → kode di `README.md` bagian 4 (14 butir, dengan `path:baris`).
 Dataset, checkpoint, dan berkas >3 MB sengaja tidak diunggah.
+Akses: hanya pemilik + collaborator (pembimbing ditambahkan begitu username tersedia).
 Alat sinkronisasi: `tools/sync_dari_proyek.py` pada repo tersebut.
 
 ## DEC-026 - Resep Training Seragam: L1 Loss + AdamW + lr 5e-4

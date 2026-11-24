@@ -1167,10 +1167,11 @@ Seluruh rantai dapat dijalankan ulang dari dataset mentah sampai angka Bab IV da
 waktu kurang dari satu jam pada perangkat di atas.
 
 **Ketersediaan kode.** Kode penelitian, konfigurasi, unit test, naskah ini, serta tabel
-pemetaan persamaan matematis ke fungsi kode (dengan rujukan `path:baris`) tersedia
-publik pada **https://github.com/Bilgnc/TA-ThermalSR**. Dataset mentah, checkpoint, dan
-berkas bobot tidak disertakan karena ukurannya; semuanya dapat dibangun ulang dengan
-perintah pada §3.10 dan `README.md` repository tersebut.
+pemetaan persamaan matematis ke fungsi kode (dengan rujukan `path:baris`) tersedia pada
+repository privat **https://github.com/Bilgnc/TA-ThermalSR** yang aksesnya dibagikan
+kepada pembimbing sebagai *collaborator*. Dataset mentah, checkpoint, dan berkas bobot
+tidak disertakan karena ukurannya; semuanya dapat dibangun ulang dengan perintah pada
+§3.10 dan `README.md` repository tersebut.
 
 ## 3.11 Keterbatasan Metodologi
 

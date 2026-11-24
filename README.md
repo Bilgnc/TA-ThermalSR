@@ -277,7 +277,15 @@ Daftar pustaka lengkap (23 rujukan, ber-DOI): `docs/paper/Laporan-TA-Lengkap.md`
 
 ---
 
-## 9. Lisensi
+## 9. Akses dan lisensi
 
-Kode dipublikasikan untuk keperluan akademik dan verifikasi pembimbing.
+Repository ini **privat**. Akses diberikan hanya kepada pemilik dan pembimbing yang
+ditambahkan sebagai *collaborator*. Kode disediakan untuk keperluan akademik dan
+verifikasi kesesuaian implementasi dengan persamaan pada paper rujukan.
 Dataset Landsat 8 Collection 2 Level-2 bersifat terbuka (USGS *public domain*).
+
+Untuk pembimbing: setelah menerima undangan collaborator, mulai dari
+[§4 Pemetaan persamaan → kode](#4-pemetaan-persamaan--kode), lalu periksa berkas
+`backend/src/models/residual_thermal_sr.py` (arsitektur) dan
+`backend/src/training/trainer.py` (loss dan optimizer). Angka hasil tersimpan pada
+`results/exp_004/analisis_bab4.json`.
