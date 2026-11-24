@@ -1166,6 +1166,12 @@ berpasangan dan analisis tekstur → (10) penyajian pada purwarupa.
 Seluruh rantai dapat dijalankan ulang dari dataset mentah sampai angka Bab IV dalam
 waktu kurang dari satu jam pada perangkat di atas.
 
+**Ketersediaan kode.** Kode penelitian, konfigurasi, unit test, naskah ini, serta tabel
+pemetaan persamaan matematis ke fungsi kode (dengan rujukan `path:baris`) tersedia
+publik pada **https://github.com/Bilgnc/TA-ThermalSR**. Dataset mentah, checkpoint, dan
+berkas bobot tidak disertakan karena ukurannya; semuanya dapat dibangun ulang dengan
+perintah pada §3.10 dan `README.md` repository tersebut.
+
 ## 3.11 Keterbatasan Metodologi
 
 1. **Degradasi sintetik**, bukan degradasi sensor. Keunggulan model kemungkinan lebih
