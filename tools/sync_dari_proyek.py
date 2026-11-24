@@ -81,6 +81,10 @@ EXTRA = [
     "docs/hasil_exp_004_20261118.md",
     "docs/perbandingan_arsitektur_EE_20261118.md",
     "docs/decision_log.md",
+    "docs/audit_keseluruhan_20261125.md",
+    # arsip angka dataset lama — dirujuk oleh docs/ANGKA_RESMI.md
+    "docs/_ARSIP_ANGKA_RESMI_dataset_lama_20261031.md",
+    "docs/_ARSIP_ANGKA_RESMI_20261029.md",
 ]
 
 RESULTS = [

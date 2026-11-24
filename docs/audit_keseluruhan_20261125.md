@@ -1,0 +1,534 @@
+# Audit Menyeluruh Proyek — 2026-11-25
+
+**Objek:** `G:\TA\Anthel` (repo kerja) dan `G:\TA\Anthel-publikasi` (repo GitHub)
+**Metode:** pemeriksaan struktur, rujukan silang antar-berkas, eksekusi `pytest`, verifikasi angka terhadap artefak JSON, dan pemeriksaan klaim naskah terhadap kode.
+**Status angka resmi:** dataset EE, `exp_004`, 904 patch uji — PSNR **55,579 dB** vs bicubic **54,067 dB**.
+
+---
+
+## Ringkasan
+
+| Kategori | Temuan | Kritis | Tinggi | Sedang | Rendah |
+|---|---:|---:|---:|---:|---:|
+| A. Seharusnya tidak ada (sampah, duplikat, mati) | 21 | 2 | 4 | 8 | 7 |
+| B. Seharusnya ada tetapi tidak ada | 14 | 3 | 4 | 5 | 2 |
+| C. Kurang / lemah (mutu) | 11 | 1 | 3 | 5 | 2 |
+| **Total** | **46** | **6** | **11** | **18** | **11** |
+
+Ukuran proyek: **23.412 baris** kode `backend/` (16.003 di antaranya skrip), **81 skrip** di `backend/scripts/`, **19 config**, **316 tes** (307 pada salinan bersih), **46 dokumen** `docs/` + `Obsidian/`.
+
+---
+
+## A. Yang seharusnya TIDAK ada di proyek
+
+### A1. KRITIS — `docs/ANGKA_RESMI.md` memuat angka dataset LAMA
+
+Berkas yang oleh naskah disebut "sumber tunggal angka" di dalam repo ternyata masih versi
+**2026-10-31**, dataset `patches_qa` (Landsat 9), patch 96, PSNR **60,046 dB**.
+
+```
+docs/ANGKA_RESMI.md   → 60,046 · 58,214 · 57,040  (dataset lama, protokol QA_PIXEL)
+Naskah Bab IV         → 55,579 · 54,067 · 54,285  (dataset EE, exp_004)
+```
+
+Ini justru berkas pertama yang akan dibuka mas Ahmad untuk mencocokkan angka. Sekarang
+isinya bertentangan dengan naskah. Versi yang benar ada di
+`Obsidian/09_Results/ANGKA RESMI.md`.
+
+**Tindakan:** ganti isi `docs/ANGKA_RESMI.md` dengan versi EE, atau hapus berkasnya dan
+arahkan seluruh rujukan ke satu lokasi.
+
+### A2. KRITIS — dua berkas `ANGKA RESMI` dengan isi berbeda
+
+| Berkas | Tanggal | Angka | Status |
+|---|---|---|---|
+| `docs/ANGKA_RESMI.md` | 2026-10-31 | 60,046 dB | **basi** |
+| `docs/_ANGKA_RESMI_20261029.md` | 2026-10-29 | (versi lebih lama lagi) | **basi** |
+| `Obsidian/09_Results/ANGKA RESMI.md` | 2026-11-20 | 55,579 dB | benar |
+
+Tiga berkas bernama hampir sama dengan dua isi berbeda = jaminan tertukar.
+
+**Tindakan:** sisakan satu. Arsipkan dua lainnya dengan nama yang jelas menyatakan
+"ARSIP — JANGAN DIPAKAI".
+
+### A3. TINGGI — sampah editor di root
+
+```
+'                              ← berkas bernama satu tanda kutip
+Untitled.canvas
+Untitled 1.canvas
+Untitled.base
+Welcome to Engram.md
+2026-10-07.md
+```
+
+Semuanya artefak Obsidian/editor, bukan bagian penelitian.
+
+### A4. TINGGI — log graphify di root
+
+```
+graphify-build.log   1,2 KB
+graphify-semantic.log   2,0 KB
+graphify-semantic2.log  15,4 KB
+```
+
+Keluaran alat, seharusnya masuk `.gitignore`.
+
+### A5. TINGGI — berkas data raksasa di dalam folder repo
+
+| Berkas/folder | Ukuran | Masalah |
+|---|---:|---|
+| `TA_Meet/` | **8,4 GB** | rekaman video/audio bimbingan, tidak ada hubungannya dengan kode |
+| `dataset_backup_20261117.tar` | **7,6 GB** | cadangan dataset, sudah ada di `dataset/` |
+| `paper/` | 32 MB | PDF paper orang lain — **risiko hak cipta** bila repo dibuka |
+
+Total **16 GB** materi yang tidak perlu ada di folder kerja. `TA_Meet/` berisi
+`meet_TA_01.mp4` dan `.wav` — kalau laptop di-`git status` atau di-zip, ini yang bikin
+lambat.
+
+### A6. TINGGI — dokumen internal agen
+
+```
+HERMES_PROMPT_Prototype_v0.1_Thermal_Super_Resolution.md   14,2 KB
+PANDUAN UTAMA PENGEMBANGAN TA.md                          37,5 KB
+AGENTS.md                                                  3,3 KB
+```
+
+Ketiganya instruksi untuk asisten AI, bukan bagian TA. Tidak masalah disimpan lokal,
+tetapi tidak boleh ikut ke repo yang diperiksa pembimbing.
+
+### A7. SEDANG — skrip probe/debug (7 berkas)
+
+```
+backend/scripts/_cek_metrik_gui.py
+backend/scripts/_dump_gui.py
+backend/scripts/_vdsr_recipe_test.py
+backend/scripts/_vdsr_recipe_test2.py
+backend/scripts/_vdsr_recipe_test3.py
+backend/scripts/_vdsr_recipe_test4.py
+backend/scripts/_vdsr_recipe_test4.py
+```
+
+Nama berawalan `_` menandakan sekali pakai. Empat varian `_vdsr_recipe_test` adalah sisa
+pencarian resep VDSR yang akhirnya tidak dipakai.
+
+### A8. SEDANG — skrip audit opini (3 berkas)
+
+```
+backend/scripts/audit_opini_kedua.py
+backend/scripts/audit_opinion2.py
+backend/scripts/audit_tiga_lapis.py
+```
+
+Alat untuk meminta opini model lain. **0 rujukan** di seluruh repo. Bukan bagian
+penelitian, dan `audit_opini_kedua.py` + `audit_opinion2.py` tampak duplikat.
+
+### A9. SEDANG — 9 varian skrip render peta, hanya 1 dipakai
+
+| Skrip | Dirujuk | Keterangan |
+|---|---:|---|
+| `render_java_v5.py` | 16 | **dipakai** |
+| `render_java_v3.py` | 1 | rujukan sisa |
+| `render_java_panels.py` | 1 | rujukan sisa |
+| `render_java_v2.py` | 0 | mati |
+| `render_java_v4.py` | 0 | mati |
+| `render_java_clean.py` | 0 | mati |
+| `render_mosaic_final.py` | 0 | mati |
+| `render_mosaic_hr.py` | 0 | mati |
+
+Delapan berkas yang tidak lagi dipakai, semuanya hasil iterasi yang sudah digantikan v5.
+Menyesatkan pembaca yang mencoba mencari "skrip resmi pembuat peta".
+
+### A10. SEDANG — 2 skrip tangkapan layar CDP
+
+```
+backend/scripts/capture_gui_cdp.py
+backend/scripts/capture_gui_cdp2.py
+```
+
+Alat bantu pengambilan tangkapan layar GUI. Sudah tidak dipakai (0 rujukan).
+
+### A11. SEDANG — skrip unduh/ekspor yang tertinggal
+
+```
+backend/scripts/download_from_drive.py        0 rujukan
+backend/scripts/generate_prototype_data.py    0 rujukan
+backend/scripts/inference_full_java.py        0 rujukan
+backend/scripts/inspect_datasets.py           0 rujukan
+```
+
+`download_from_drive.py` dan `download_from_drive_ee.py` juga hampir duplikat.
+
+### A12. SEDANG — 10 config duplikat dari iterasi resep
+
+Dari 19 config, yang benar-benar dipakai naskah hanya **5**:
+
+```
+exp_004.yaml              (utama)
+cmp_ee4c_edsr.yaml        (pembanding final)
+cmp_ee4c_espcn.yaml
+cmp_ee4c_vdsr.yaml
+exp_002.yaml / exp_003.yaml (eksperimen patch size, untuk pembahasan)
+```
+
+Sisanya sisa percobaan dan harus dibuang atau dipindah ke `configs/_arsip/`:
+
+```
+cmp_ee_*.yaml (3)   cmp_ee4_*.yaml (2)   cmp_ee4b_*.yaml (2)
+cmp_ee50_*.yaml (2) cmp_edsr/espcn/vdsr.yaml (3)   exp_001.yaml
+```
+
+Bahaya nyata: `cmp_ee4_edsr.yaml` (divergen, PSNR 18,7 dB) dan `cmp_ee4c_edsr.yaml`
+(berhasil, 54,285 dB) berbeda **satu huruf** di nama, dengan hasil sangat berbeda.
+
+### A13. SEDANG — dokumen kerja internal (9 berkas di `docs/`)
+
+```
+docs/incident_unknown_edits_20261028.md
+docs/server_handoff.md
+docs/server_handoff_linux.md
+docs/hemat_daya_training.md
+docs/demo_sidang_laptop_8gb.md
+docs/gee_iam_fix.md
+docs/research_readiness_report.md
+docs/prompt_tampilan_gui.md
+docs/CODEX/ , docs/gui_antislop/
+```
+
+Semuanya catatan operasional, bukan bagian metodologi. `incident_unknown_edits` bahkan
+merekam insiden berkas berubah tanpa diketahui — tidak layak masuk repo yang diperiksa.
+
+### A14. RENDAH — `legacy/` dan `.qodo/`
+
+`legacy/` berisi `app_legacy_backup.py`, `gui_menu_legacy_backup.py`,
+`test_pipeline_legacy_backup.py`, `test_smoke.py`. Sudah di-`.gitignore`, tetapi masih
+ada di disk dan **masih dikoleksi pytest** (lihat B6).
+
+`.qodo/` folder kosong sisa plugin.
+
+### A15. RENDAH — `notebooks/` tidak terpakai
+
+```
+notebooks/TA_Final_Thermal_SR.ipynb
+notebooks/thesis_presentation.ipynb
+notebooks/create_notebook.py
+```
+
+Tidak dirujuk naskah, tidak dipakai di alur reproduksi. Naskah merujuk skrip, bukan
+notebook. Bila tetap disimpan, perlu dinyatakan statusnya.
+
+### A16. RENDAH — `.gitattributes` hanya 1 baris
+
+```
+graphify-out/graph.json merge=graphify
+```
+
+Tidak ada normalisasi akhir baris, tidak ada penanda biner untuk `.npz`/`.png`/`.pth`.
+Akibatnya setiap `git add` di Windows memunculkan puluhan peringatan CRLF (terbukti saat
+menyiapkan repo publikasi).
+
+### A17. RENDAH — 30 dari 81 skrip tidak dirujuk di mana pun
+
+Daftar lengkap ada di Lampiran 1. Ini 37% dari `backend/scripts/` yang tidak bisa
+dijelaskan asalnya oleh pembaca baru.
+
+### A18. RENDAH — `outputs/checkpoints/` berisi 28 direktori, banyak sisa percobaan
+
+```
+_archive/  _damaged_smoke_run_20261018/  _exp002_smoke/
+cmp_espcn_partial_epoch7/  cmp_espcn_partial_failed_run/  cmp_espcn_partial_slowrun/
+cmp_vdsr_partial_failed_run/  cmp_vdsr_plateau_no_gradclip/
+cmp_ee_*  cmp_ee4_*  cmp_ee4b_*  cmp_ee50_*   (sisa resep yang gagal)
+```
+
+Tidak masuk git (`outputs/` di-ignore), tetapi membingungkan saat mencari bobot resmi.
+Yang resmi hanya: `exp_004/`, `cmp_ee4c_edsr/`, `cmp_ee4c_espcn/`, `cmp_ee4c_vdsr/`.
+
+### A19. RENDAH — dua skrip alat Obsidian di `scripts/`
+
+```
+scripts/graphify_tidy_view.py
+scripts/obsidian_graph_tidy.py
+```
+
+Alat pengelola vault, bukan bagian pipeline penelitian.
+
+### A20. RENDAH — `start_hasil.bat` hanya memeriksa checkpoint exp_002
+
+Skrip memblokir jalan bila `outputs/checkpoints/exp_002/best_model.pth` tidak ada,
+padahal angka resmi berasal dari **exp_004**. Pengguna yang menghapus exp_002 akan
+mendapat pesan "jalankan training dulu" padahal model resminya ada.
+
+### A21. RENDAH — `docs/supervisor_brief_qa_reexport.md` menyebut re-export yang DITUNDA
+
+Dokumen permohonan ekspor ulang masih ada, sementara keputusan terakhir adalah menunda
+dan fokus ke naskah. Perlu diberi label status agar tidak dibaca sebagai permintaan aktif.
+
+---
+
+## B. Yang seharusnya ADA tetapi TIDAK ada
+
+### B1. KRITIS — `frontend/app.py` masih memakai checkpoint dataset LAMA
+
+Ini temuan paling berdampak untuk sidang. `start.bat` → `frontend/gui_menu.py` →
+`frontend/app.py`, dan berkas itu memilih checkpoint dari:
+
+```python
+frontend/app.py:76-78
+os.path.join(_PROJECT_ROOT, "outputs", "checkpoints_qa"),
+os.path.join(_PROJECT_ROOT, "outputs", "checkpoints_bicubic"),
+os.path.join(_PROJECT_ROOT, "outputs", "checkpoints"),      ← jatuh ke sini
+```
+
+Isi `outputs/checkpoints/best_model.pth` yang termuat:
+
+```
+epoch      = 38
+exp_id     = exp_001          (bukan exp_004)
+patch_size = 96 / 24          (bukan 256 / 64)
+temp_max   = 100.0            (bukan 90.0)
+loss       = mse + adam       (bukan L1 + AdamW)
+```
+
+Artinya **demo resmi yang dibuka lewat `start.bat` menjalankan model yang tidak
+dilaporkan di naskah**, dengan normalisasi berbeda (`temp_max` 100 vs 90). Model yang
+benar ada di `outputs/checkpoints/exp_004/best_model.pth` tetapi tidak pernah dipilih
+oleh GUI.
+
+Sementara GUI yang benar (`frontend/app_hasil_ee.py`) hanya bisa dibuka lewat
+`start_hasil.bat`, dan naskah Bab IV §4.8 menyebut "purwarupa GUI" tanpa membedakan
+keduanya.
+
+**Tindakan:** jadikan `exp_004` pilihan pertama di `_dir_ckpt_resmi()`, dan satukan
+kedua GUI atau nyatakan mana yang resmi.
+
+### B2. KRITIS — tidak ada `LICENSE`
+
+Repo tanpa lisensi secara hukum berarti "semua hak dilindungi" — pembimbing secara
+teknis tidak punya izin menyalin kode untuk diperiksa. Untuk repo privat dampaknya kecil,
+tetapi ini kelengkapan standar yang akan ditanyakan.
+
+### B3. KRITIS — tidak ada `.env.example`
+
+Kode memerlukan kredensial Earth Engine (`earthengine authenticate`) dan Google Drive,
+tetapi tidak ada berkas contoh variabel lingkungan. Pembaca tidak tahu apa yang harus
+diisi.
+
+### B4. TINGGI — tidak ada CI (`.github/workflows/`)
+
+316 unit test ada, tetapi tidak pernah dijalankan otomatis. Untuk verifikasi pembimbing,
+satu workflow yang menjalankan `pytest` pada setiap push akan menjadi bukti bahwa kode
+tidak rusak — jauh lebih kuat daripada klaim "sudah saya tes".
+
+### B5. TINGGI — tidak ada `CITATION.cff`
+
+Naskah akan disitasi. Berkas sitasi standar belum ada, sehingga tidak ada cara formal
+mengutip repo ini.
+
+### B6. TINGGI — `pytest.ini` merujuk folder yang tidak ada di repo
+
+```ini
+testpaths = tests legacy
+```
+
+`legacy/` ada di `.gitignore`. Pada salinan bersih, `pytest` mengoleksi **307 tes**,
+bukan 316 — selisih 9 tes berasal dari `legacy/test_smoke.py`. Pembimbing yang menjalankan
+`pytest` akan mendapat angka berbeda dari yang dilaporkan.
+
+**Tindakan:** hapus `legacy` dari `testpaths`, atau pindahkan tes yang masih relevan ke
+`tests/`.
+
+### B7. TINGGI — `requirements.txt` tidak memuat `earthengine-api`
+
+Enam skrip mengimpor `ee`:
+
+```
+backend/scripts/download_java_gee.py
+backend/scripts/export_java_gee.py
+backend/scripts/download_from_drive_ee.py
+backend/scripts/download_from_drive.py
+backend/scripts/capture_gui_cdp.py
+backend/scripts/capture_gui_cdp2.py
+```
+
+`earthengine-api==1.7.46` ada di `requirements.lock.txt`, `requirements-cpu.txt`, dan
+`requirements-linux.txt`, tetapi **tidak** di `requirements.txt`. Mengikuti README
+(`pip install -r requirements.txt`) lalu menjalankan skrip GEE akan gagal `ImportError`.
+
+### B8. SEDANG — `CONTRIBUTING.md` / panduan review untuk pembimbing
+
+Tidak ada berkas yang memberi tahu mas Ahmad: berkas mana yang harus dibaca lebih dulu,
+apa yang dimaksud "verifikasi persamaan", dan bagaimana memberi komentar. README sudah
+memuat §4 pemetaan, tetapi tidak ada instruksi review.
+
+### B9. SEDANG — tidak ada skrip reproduksi sekali jalan
+
+Perintah reproduksi tersebar di README §5 (5 blok perintah) dan `docs/`. Tidak ada
+`make reproduce` atau `scripts/reproduce.sh` yang menjalankan seluruh rantai dari patch
+sampai angka. Pembimbing harus menyalin perintah satu per satu.
+
+### B10. SEDANG — `Daftar Tabel` kehilangan Tabel 3.5
+
+Naskah punya **12 tabel berlabel** tetapi Daftar Tabel hanya memuat **11**. Yang hilang:
+
+> Tabel 3.5 — Metrik dan maknanya
+
+### B11. SEDANG — penomoran berkas Gambar 4.4 tidak sesuai
+
+Daftar Gambar menyebut **Gambar 4.4 Antarmuka purwarupa**, dan di badan naskah labelnya
+benar (`**Gambar 4.4**`), tetapi berkasnya bernama **`gambar_4_5_gui.png`**. Tidak ada
+Gambar 4.5 di naskah. Berkas gambar seharusnya dinamai sesuai nomor yang dipakai.
+
+### B12. SEDANG — naskah Bab V versi berdiri sendiri masih memakai angka lama
+
+`Obsidian/10_Paper/Laporan TA - Bab V Kesimpulan.md` mengandung **5 kemunculan** angka
+dataset lama (60,05 / 58,21 / 24.593). Begitu pula:
+
+| Berkas | Kemunculan angka lama |
+|---|---:|
+| `Laporan TA - Bab I-V.md` | 29 |
+| `Laporan TA - Bab IV Hasil dan Pembahasan.md` | 17 |
+| `Laporan TA - Bab I Pendahuluan.md` | 7 |
+| `Laporan Program - Arsitektur & Pipeline.md` | 7 |
+| `Laporan TA - Bab V Kesimpulan.md` | 5 |
+| `Laporan TA - Bab III Metodologi.md` | 2 |
+
+Dokumen final `Laporan TA - LENGKAP (Dataset EE).md` sudah bersih (0 kemunculan), tetapi
+berkas-berkas terpisah ini masih ada dan bisa dibuka tanpa sengaja.
+
+### B13. RENDAH — tidak ada `CHANGELOG.md`
+
+Tiga hari kerja intensif menghasilkan 4 commit; riwayat perubahan angka (60,05 → 55,58)
+tidak tercatat dalam bentuk changelog.
+
+### B14. RENDAH — tidak ada README di `backend/scripts/`
+
+81 skrip tanpa satu halaman indeks. Tidak ada cara bagi pembaca baru untuk tahu bahwa
+`preprocess_ee_patches.py` → `train_exp_001.py` → `evaluate_ee_patches.py` →
+`analisis_ee_bab4.py` adalah urutan yang benar.
+
+---
+
+## C. Kurang / lemah (mutu)
+
+### C1. KRITIS — dua GUI, dan yang resmi bukan yang di-`start.bat`
+
+Sudah diuraikan di B1. Ditambah: `frontend/app.py` berukuran **69,5 KB** (1.500+ baris)
+sementara `app_hasil_ee.py` hanya 13,7 KB. Yang besar memuat fitur lama (unggah berkas,
+ERA5, peta Jawa penuh) yang tidak relevan dengan dataset EE dan berisiko menampilkan
+angka yang tidak ada di naskah.
+
+### C2. TINGGI — tidak ada peta skrip → eksperimen
+
+`backend/scripts/` memuat 81 berkas, 30 di antaranya tanpa rujukan. Tidak ada satu
+dokumen pun yang memetakan "skrip mana menghasilkan angka di Tabel 4.2".
+
+### C3. TINGGI — angka resmi tidak ter-versi di repo kerja
+
+`results/` ada di `.gitignore`, sehingga `results/exp_004/analisis_bab4.json` — sumber
+semua angka Bab IV — **tidak masuk riwayat git** repo kerja. Pada repo publikasi berkas
+ini dipaksa masuk (9 berkas), tetapi repo kerja tetap tidak punya jejak perubahannya.
+Bila JSON ini berubah, tidak ada cara mengetahui kapan dan mengapa.
+
+### C4. TINGGI — satu seed
+
+Seluruh angka dari seed 42. Naskah sudah menyatakan ini sebagai keterbatasan (§4.9.5
+butir 6, §5.2 butir 5), tetapi belum ada rencana eksekusi. Pengulangan 3 seed pada model
+utama saja berbiaya ±24 menit dan akan menutup satu pertanyaan penguji.
+
+### C5. SEDANG — `docs/decision_log.md` 26 keputusan tanpa indeks
+
+DEC-001…DEC-026 tumbuh menjadi dokumen panjang tanpa daftar isi. Pembimbing yang ingin
+tahu "kenapa patch 256" harus mencari manual. Perlu tabel indeks di kepala dokumen.
+
+### C6. SEDANG — tidak ada tabel hasil per tanggal dalam bentuk mesin-terbaca
+
+Naskah Tabel 4.5 (PSNR per tanggal) berasal dari `analisis_bab4.json`, tetapi tidak ada
+ekspor CSV. Pembimbing yang ingin memeriksa ulang harus membaca JSON bertingkat.
+
+### C7. SEDANG — klaim "316 tes" tidak dapat direproduksi
+
+Lihat B6. Angka yang dilaporkan (316) berbeda dengan yang didapat pada salinan bersih
+(307). Perlu diselaraskan atau disebut sebagai "307 tes unit + 9 tes legacy".
+
+### C8. SEDANG — `Daftar Isi` naskah hanya satu paragraf
+
+```markdown
+Bagian Awal (a–j) · BAB I ... · BAB V ... · Daftar Pustaka · Lampiran
+```
+
+Belum berupa daftar isi bertingkat dengan nomor halaman seperti yang diharapkan pada
+laporan TA. Sama untuk Daftar Tabel/Gambar: kolom "Halaman" masih berisi `…`.
+
+### C9. SEDANG — tidak ada bab "Tinjauan Pustaka" terpisah
+
+Naskah menempatkan seluruh landasan teori di Bab II dan studi terdahulu di §1.1(c).
+Banyak pedoman TA meminta Bab II berisi "Tinjauan Pustaka" dengan tabel perbandingan
+penelitian terdahulu. Naskah sudah punya tabel gap (§1.1d) tetapi tidak punya tabel
+perbandingan penelitian (penulis, tahun, metode, data, hasil, keterbatasan).
+
+### C10. RENDAH — abstrak belum ada versi angka signifikansi
+
+Abstrak menyebut r_rb = 1,000 tetapi tidak menyebut nilai p. Wajar untuk abstrak, tetapi
+konsisten dengan Bab IV yang menyebut p = 1,5×10⁻¹⁴⁹.
+
+### C11. RENDAH — `README.md` repo kerja (7,1 KB) tidak sinkron dengan repo publikasi
+
+README repo kerja masih menyebut "Data: ERA5 + Landsat Thermal Images" dan struktur
+folder lama. README repo publikasi sudah benar (dataset EE). Dua README berbeda untuk
+proyek yang sama.
+
+---
+
+## Lampiran 1 — 30 skrip tanpa rujukan
+
+```
+_cek_metrik_gui.py          _dump_gui.py
+_vdsr_recipe_test.py        _vdsr_recipe_test2.py
+_vdsr_recipe_test3.py       _vdsr_recipe_test4.py
+aggregate_rebuild_summary.py    analisis_tekstur.py
+assemble_laporan.py         audit_opini_kedua.py
+audit_opinion2.py           audit_tiga_lapis.py
+build_notebook.py           build_program_bundle.py
+capture_gui_cdp.py          capture_gui_cdp2.py
+download_java_gee.py        evaluate_baseline.py
+evaluate_exp_001.py         evaluate_model.py
+gambar_bab4_ee.py           generate_prototype_data.py
+generate_synthetic_data.py  inference_full_java.py
+inspect_datasets.py         kurva_latih.py
+make_baseline_figure.py     make_comparison_scene.py
+make_report_graphs.py       make_sample_figure.py
+```
+
+Catatan: `gambar_bab4_ee.py`, `analisis_ee_bab4.py`, dan `make_arch_figure.py`
+menghasilkan gambar/angka yang **dipakai** naskah, tetapi tidak dirujuk oleh skrip atau
+dokumen lain — hanya oleh README repo publikasi. Ini perlu dibedakan dari yang benar-benar
+mati saat pembersihan.
+
+---
+
+## Lampiran 2 — Urutan pembersihan yang disarankan
+
+| Tahap | Isi | Risiko | Waktu |
+|---|---|---|---|
+| 1 | Ganti `docs/ANGKA_RESMI.md` dengan versi EE; beri label ARSIP pada 2 versi lama | nol | 5 menit |
+| 2 | Pindahkan `TA_Meet/` (8,4 GB) dan `dataset_backup_20261117.tar` (7,6 GB) ke luar folder repo | nol | 10 menit |
+| 3 | Hapus sampah root (`'`, `Untitled*`, `Welcome to Engram.md`, `2026-10-07.md`, `graphify-*.log`) | nol | 2 menit |
+| 4 | Perbaiki `frontend/app.py` agar memilih `exp_004` lebih dulu | **sedang** — perlu uji GUI | 30 menit |
+| 5 | Hapus 30 skrip mati + 10 config duplikat (pindah ke `_arsip/`) | rendah | 20 menit |
+| 6 | Tambah `LICENSE`, `.env.example`, `CITATION.cff`, `CONTRIBUTING.md` | nol | 20 menit |
+| 7 | Perbaiki `requirements.txt` (+`earthengine-api`), `pytest.ini` (hapus `legacy`) | rendah | 5 menit |
+| 8 | Tambah `.github/workflows/ci.yml` (pytest) | rendah | 15 menit |
+| 9 | Lengkapi Daftar Tabel (Tabel 3.5), ganti nama `gambar_4_5_gui.png` → `gambar_4_4_gui.png` | nol | 5 menit |
+| 10 | Beri label ARSIP pada 9 dokumen bernaskah lama yang masih memuat angka 60,05 | nol | 10 menit |
+| 11 | Tambah `backend/scripts/README.md` (peta 81 skrip → peran) | nol | 30 menit |
+| 12 | Jalankan 3 seed untuk model utama | rendah | 30 menit mesin |
+
+---
+
+## Kaitan
+
+- Angka resmi: `Obsidian/09_Results/ANGKA RESMI.md`
+- Naskah final: `Obsidian/10_Paper/Laporan TA - LENGKAP (Dataset EE).md`
+- Repo: https://github.com/Bilgnc/TA-ThermalSR (private)
+- Audit sebelumnya: `Obsidian/10_Paper/Audit Eksternal fable5 - 2026-11-05.md`

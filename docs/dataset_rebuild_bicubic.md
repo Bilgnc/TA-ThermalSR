@@ -1,8 +1,10 @@
 # Rebuild Dataset dengan Degradasi Bicubic (persetujuan 2026-10-28)
 
-> **Angka resmi (2026-10-29):** PSNR 59,77 dB vs bicubic 57,78 dB (+1,99),
-> 26.335 patch, protokol **bicubic 4×**. Dokumen ini mungkin masih memuat angka
-> protokol lama (57,04 dB) sebagai catatan sejarah — lihat `docs/ANGKA_RESMI.md`.
+> **DOKUMEN HISTORIS — pra-dataset EE.**
+> Angka yang berlaku sekarang: **PSNR 55,579 dB vs bicubic 54,067 dB (+1,513)**
+> pada 904 patch uji, dataset EE (exp_004) — lihat `docs/ANGKA_RESMI.md`.
+> Angka 59,77 / 57,78 dB di dokumen ini berasal dari protokol 2026-10-29 dan hanya
+> berlaku sebagai catatan sejarah, bukan hasil yang dilaporkan.
 
 
 Dokumen ini mencatat **temuan audit** dan **prosedur rebuild** setelah ditemukan bahwa
