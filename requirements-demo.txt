@@ -1,0 +1,18 @@
+# Dependensi MODE DEMO (CPU-only) — untuk laptop tanpa GPU
+# Dipakai oleh `setup_demo.bat` di dalam paket TA_Demo.
+# Torch/torchvision sengaja versi CPU dari PyPI (bukan index CUDA) supaya
+# tidak butuh driver CUDA di laptop demo.
+numpy
+scipy
+scikit-image
+scikit-learn
+pandas
+matplotlib
+Pillow
+tqdm
+pyyaml
+plotly
+streamlit
+rasterio
+torch
+torchvision

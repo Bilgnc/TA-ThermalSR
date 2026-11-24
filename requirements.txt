@@ -1,0 +1,34 @@
+# Dependensi proyek Thermal Image Super Resolution (Tugas Akhir)
+#
+# PyTorch TIDAK dicantumkan di sini karena harus dipasang dari index CUDA
+# agar GPU RTX 2060 terpakai. Lihat setup_env.bat untuk urutan pemasangan.
+#
+# PyTorch CUDA (jalankan terpisah):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
+
+numpy>=2.0.0
+scikit-image>=0.24.0
+scikit-learn>=1.3.0
+scipy>=1.11.0
+pyyaml>=6.0
+matplotlib>=3.7.0
+Pillow>=10.0.0
+pandas>=2.0.0
+tqdm>=4.65.0
+
+# Data geospasial
+rasterio>=1.3.0
+xarray>=2024.1.0
+netCDF4>=1.6.0
+
+# GUI
+streamlit>=1.30.0
+
+# Pengujian
+pytest>=7.4.0
+
+# Ekspor dokumen (draf TA -> DOCX/PDF) + pembacaan PDF
+python-docx>=1.1.0
+reportlab>=4.0.0        # PDF murni-Python (jalan juga di Linux server kampus)
+pypdf>=4.0.0
+pywin32>=306; sys_platform == "win32"   # DOCX->PDF kualitas cetak via Word

@@ -1,0 +1,112 @@
+# Konfigurasi eksperimen utama — Thermal Image Super Resolution
+# Mengacu pada DEC-002 s/d DEC-019 (Decision Log)
+# Diperbarui: 2026-10-02
+
+experiment:
+  id: exp_001
+  name: base_super_resolution
+  description: >-
+    Baseline deep learning untuk super-resolution citra termal Pulau Jawa.
+    Residual CNN dengan ERA5 sebagai auxiliary input. Target: reduced-resolution
+    faktor 4x (DEC-003, DEC-007, DEC-011).
+
+# ---- Reproducibility ----
+seed: 42                      # DEC-013: set_global_seed(42)
+
+# ---- Data ----
+data:
+  # DEC-018: 20 Landsat 9 ST_B10 + 18 ERA5-Land temperature_2m
+  landsat_dir: dataset/raw/landsat_java
+  era5_dir: dataset/raw/era5_java
+  metadata_dir: dataset/metadata
+
+  # DEC-010: split per tahun
+  # Data tersedia: 2023 (15 scenes), 2024 (5 scenes)
+  # Train: 2023, Val: 2024
+  # Test: spatial holdout dari 2023 (DEC-012)
+  train_years: [2023]
+  val_years: [2024]
+  test_years: [2024]   # akan di-split spatial holdout
+
+  # DEC-011: reduced-resolution (degradasi sintetis faktor 4)
+  upscale_factor: 4           # DEC-007
+
+  # Patch size untuk training (HR resolution)
+  patch_size_hr: 96            # 96x96 HR -> 24x24 LR (factor 4)
+  patch_size_lr: 24            # auto-computed: 96 / 4
+
+  # Normalisasi
+  # Landsat ST: Celsius, range ~5-90C
+  # ERA5: Celsius, range ~10-35C
+  normalize: true
+  temp_min: -10.0              # Celsius, untuk clip
+  temp_max: 100.0              # Celsius, untuk clip
+
+# ---- Cloud masking (QA_PIXEL Landsat C2 L2) ----
+# Piksel fill/cloud/cirrus/dilated/shadow TIDAK dipakai sebagai suhu valid.
+# Bila QA_PIXEL tidak tersedia, pipeline memberi peringatan jujur dan TIDAK
+# mengklaim citra bebas awan (cloud/TEMPORAL COMPOSITE menyusul di bawah).
+cloud_mask:
+  enabled: true
+  source: qa_pixel
+  mask_fill: true
+  mask_dilated_cloud: true
+  mask_cirrus: true
+  mask_cloud: true
+  mask_cloud_shadow: true
+  mask_snow: false             # default aman untuk Indonesia
+  mask_radsat_saturation: true # tandai saturasi TIR-1 secara eksplisit
+  minimum_valid_fraction_per_patch: 0.80
+  temporal_composite:
+    enabled: false
+    method: median
+    status: PENDING_SUPERVISOR_APPROVAL
+
+# ---- Model ----
+# DEC-004: Residual CNN, residual head inisialisasi nol
+model:
+  name: residual_thermal_sr
+  num_residual_blocks: 8
+  channels: 64
+  upscale_factor: 4
+  use_era5_aux: false          # ERA5 auxiliary disabled — scale mismatch (1km vs 30m)
+
+# ---- Training ----
+# DEC-013: RTX 2060 12GB VRAM
+training:
+  batch_size: 32               # DEC-016: seragam untuk ketiga model (QA_PIXEL)
+  learning_rate: 0.0001
+  epochs: 50
+  loss: mse                    # DEC-005: MAE+RMSE untuk evaluasi, MSE untuk training
+  optimizer: adam
+  weight_decay: 0.0
+  scheduler: reduce_on_plateau
+  scheduler_factor: 0.5
+  scheduler_patience: 5
+  early_stopping_patience: 10
+  early_stopping_min_delta: 0.0001
+
+  # Checkpoint
+  checkpoint_dir: outputs/checkpoints
+  save_best_model: true
+  save_last_model: true
+
+  # Logging
+  log_dir: outputs/logs
+  obsidian_log: true
+  obsidian_log_dir: Obsidian/06_Experiments
+
+# ---- Evaluation ----
+# DEC-005: MAE + RMSE (Kelvin), PSNR/SSIM/R2 pelengkap
+evaluation:
+  metrics: [mae, rmse, psnr, ssim, r2]
+  baseline_methods: [nearest, bilinear, bicubic]  # DEC-002
+  results_dir: results
+
+# ---- Paths ----
+paths:
+  output_dir: outputs
+  results_dir: results
+  checkpoints_dir: outputs/checkpoints
+  logs_dir: outputs/logs
+  experiment_registry: dataset/metadata/experiment_registry.json

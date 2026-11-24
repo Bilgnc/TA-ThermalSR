@@ -1,0 +1,40 @@
+# Lingkungan
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Bobot model dan keluaran latihan (dibangun ulang dari config)
+*.pth
+*.pt
+*.ckpt
+outputs/
+*.log
+
+# Dataset mentah dan patch (8+ GB, tidak boleh masuk git)
+dataset/raw/
+dataset/processed/
+EE_Downloads*/
+*.tar
+*.7z
+*.zip
+
+# Berkas raster besar
+*.tif
+*.tiff
+demo_bundle/
+
+# Data numerik besar (metrik JSON tetap dilacak)
+results/**/*.npy
+
+# Konfigurasi lokal / rahasia
+.streamlit/secrets.toml
+.env
+.env.*
+
+# Alat lokal
+graphify-out/
+.DS_Store
+Thumbs.db

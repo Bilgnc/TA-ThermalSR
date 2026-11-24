@@ -1,0 +1,90 @@
+# Konfigurasi eksperimen exp_002 — dataset bersama dari pembimbing (Earth Engine).
+# Mengacu DEC-022 s/d DEC-025 (docs/decision_log.md).
+# Dibuat: 2026-11-17
+
+experiment:
+  id: exp_002
+  name: ee_dataset_patch256
+  description: >-
+    CNN baseline pada dataset bersama pembimbing (Landsat 8 C2 L2, 3 area sampel Jawa,
+    2020–2025; LST Kelvin + NDVI, tanpa QA_PIXEL). Patch HR 256x256 -> LR 64x64
+    (faktor 4, degradasi bicubic). Dataset lama (exp_001) TIDAK diubah.
+
+# ---- Reproducibility ----
+seed: 42
+
+# ---- Data ----
+data:
+  # Sumber mentah (tidak diubah): hasil unduhan Drive, diadaptasi oleh
+  # backend/scripts/preprocess_ee_patches.py
+  source_dir: EE_Downloads-20261117T080352Z-1-001/EE_Downloads
+  patches_dir: dataset/processed/ee_patches_256
+  metadata_dir: dataset/metadata
+
+  # Split SPASIAL per provinsi (bukan per tahun): area valid antar tanggal
+  # saling tumpang tindih (Jaccard 0,87–0,98) sehingga split acak = kebocoran.
+  split_strategy: spatial_province
+  train_areas: [WestJava]
+  val_areas: [CentralJava]
+  test_areas: [EastJava]
+
+  # DEC-024: patch size = hyperparameter, default 256
+  patch_size_hr: 256
+  patch_size_lr: 64
+
+  upscale_factor: 4           # DEC-007 / DEC-014 (bicubic 4x)
+  normalize: true
+  temp_min: -10.0             # Celsius (LST fisik: 250–345 K = -23…72 °C, dimask di luar itu)
+  temp_max: 90.0
+
+# ---- Masking ----
+# Berkas EE tidak punya QA_PIXEL. Mask valid dibangun dari:
+#   isfinite(LST) & 250 K <= LST <= 345 K & isfinite(NDVI)
+# Lihat docs/analisa_dataset_EE_20261117.md (temuan T4).
+cloud_mask:
+  enabled: true
+  source: raster_nan_physical_range
+  lst_min_k: 250.0
+  lst_max_k: 345.0
+  minimum_valid_fraction_per_patch: 0.90
+
+# ---- Model ----
+model:
+  name: residual_thermal_sr
+  num_residual_blocks: 8
+  channels: 64
+  upscale_factor: 4
+  use_era5_aux: false         # tidak diekspor bersama dataset ini
+  use_ndvi_aux: false         # DEC audit: NDVI belum sah + 30 m = kebocoran resolusi
+
+# ---- Training ----
+training:
+  batch_size: 8               # 256x256 jauh lebih berat dari 96x96 (exp_001 pakai 32)
+  learning_rate: 0.0001
+  epochs: 50
+  loss: mse
+  optimizer: adam
+  weight_decay: 0.0
+  scheduler: reduce_on_plateau
+  scheduler_factor: 0.5
+  scheduler_patience: 5
+  early_stopping_patience: 10
+  early_stopping_min_delta: 0.0001
+  checkpoint_dir: outputs/checkpoints/exp_002
+  save_best_model: true
+  save_last_model: true
+  log_dir: outputs/logs
+  obsidian_log: false
+
+# ---- Evaluation ----
+evaluation:
+  metrics: [mae, rmse, psnr, ssim, r2]
+  baseline_methods: [nearest, bilinear, bicubic]
+  results_dir: results/exp_002
+
+# ---- Paths ----
+paths:
+  output_dir: outputs
+  results_dir: results
+  checkpoints_dir: outputs/checkpoints/exp_002
+  logs_dir: outputs/logs

@@ -1,0 +1,78 @@
+# Konfigurasi exp_003 — pembanding setara (patch 96) di dataset EE.
+#
+# Tujuan: membandingkan dataset EE dengan dataset lama pada protokol yang SAMA
+# dengan exp_001 (patch HR 96x96, LR 24x24, bicubic 4x, ResidualThermalSR 8x64).
+# Patch 96 dipakai HANYA agar sebanding dengan angka exp_001; konfigurasi utama
+# arahan pembimbing tetap exp_002 (patch 256, DEC-024).
+#
+# Yang dibandingkan bukan PSNR absolut (beda wilayah/tanggal), melainkan
+# **ΔPSNR terhadap baseline bicubic** di dalam masing-masing dataset.
+
+experiment:
+  id: exp_003
+  name: ee_dataset_patch96_comparison
+  description: >-
+    Pembanding setara exp_001 pada dataset EE (patch 96, protokol bicubic 4x).
+    Dijalankan untuk menjawab "dataset mana yang lebih baik" tanpa mencampur
+    perbedaan ukuran patch.
+
+seed: 42
+
+data:
+  source_dir: EE_Downloads-20261117T080352Z-1-001/EE_Downloads
+  patches_dir: dataset/processed/ee_patches_96
+  metadata_dir: dataset/metadata
+  split_strategy: spatial_province
+  train_areas: [WestJava]
+  val_areas: [CentralJava]
+  test_areas: [EastJava]
+  patch_size_hr: 96          # menyamakan exp_001
+  patch_size_lr: 24
+  upscale_factor: 4
+  normalize: true
+  temp_min: -10.0
+  temp_max: 90.0
+
+cloud_mask:
+  enabled: true
+  source: raster_nan_physical_range
+  lst_min_k: 250.0
+  lst_max_k: 345.0
+  minimum_valid_fraction_per_patch: 0.80
+
+model:
+  name: residual_thermal_sr
+  num_residual_blocks: 8
+  channels: 64
+  upscale_factor: 4
+  use_era5_aux: false
+  use_ndvi_aux: false
+
+training:
+  batch_size: 32             # sama dengan exp_001
+  learning_rate: 0.0001
+  epochs: 50
+  loss: mse
+  optimizer: adam
+  weight_decay: 0.0
+  scheduler: reduce_on_plateau
+  scheduler_factor: 0.5
+  scheduler_patience: 5
+  early_stopping_patience: 10
+  early_stopping_min_delta: 0.0001
+  checkpoint_dir: outputs/checkpoints/exp_003
+  save_best_model: true
+  save_last_model: true
+  log_dir: outputs/logs
+  obsidian_log: false
+
+evaluation:
+  metrics: [mae, rmse, psnr, ssim, r2]
+  baseline_methods: [nearest, bilinear, bicubic]
+  results_dir: results/exp_003
+
+paths:
+  output_dir: outputs
+  results_dir: results
+  checkpoints_dir: outputs/checkpoints/exp_003
+  logs_dir: outputs/logs

@@ -1,0 +1,58 @@
+{
+  "scene_id": "LC91230642023136LGN00",
+  "gee_id": "LC09_123064_20230516",
+  "date": "2023-05-16",
+  "cloud_cover_metadata_pct": 9.96,
+  "aoi": "105.0,-9.0,115.0,-5.4",
+  "scale_m": 30,
+  "crs": "EPSG:4326",
+  "qa_rules": {
+    "qa_band": "QA_PIXEL",
+    "bits": [
+      {
+        "name": "fill",
+        "bit": 0
+      },
+      {
+        "name": "dilated_cloud",
+        "bit": 1
+      },
+      {
+        "name": "cirrus",
+        "bit": 2
+      },
+      {
+        "name": "cloud",
+        "bit": 3
+      },
+      {
+        "name": "cloud_shadow",
+        "bit": 4
+      }
+    ],
+    "bitmask": 31,
+    "expression": "mask = QA_PIXEL & bitmask != 0  \u2192 tidak valid",
+    "st_bands": [
+      "ST_B10"
+    ],
+    "extra": "QA_RADSAT TIR-1 saturation ditandai eksplisit (dilaporkan, bukan dibuang diam-diam)"
+  },
+  "collection": "LANDSAT/LC09/C02/T1_L2",
+  "outputs": {
+    "raw_st_b10": "LC91230642023136LGN00_ST_B10.tif",
+    "masked_st_b10": "LC91230642023136LGN00_ST_B10_masked.tif",
+    "qa_pixel": "LC91230642023136LGN00_QA_PIXEL.tif"
+  },
+  "generated_at": "2026-10-31 06:45:36",
+  "dry_run": true,
+  "tasks": {
+    "raw": null,
+    "masked": null,
+    "qa": null
+  },
+  "planned_task_descriptions": {
+    "raw": "LS9_LC91230642023136LGN00",
+    "masked": "LS9_LC91230642023136LGN00_MASKED",
+    "qa": "LS9_LC91230642023136LGN00_QA"
+  }
+}
