@@ -1,4 +1,16 @@
-"""GUI Streamlit - Thermal Image Super Resolution.
+"""GUI Streamlit - Thermal Image Super Resolution. **LEGACY — dataset LAMA.**
+
+PERINGATAN: GUI ini memakai dataset lama (Landsat 9, dataset/raw/landsat_java,
+patch 96x96, temp_max=100, checkpoint outputs/checkpoints/best_model.pth epoch 38).
+Angka dan teks di dalamnya (win-rate 99,96%, 24.593 patch) berasal dari protokol
+sebelum dataset bersama pembimbing.
+
+GUI RESMI untuk demo dan sidang: frontend/app_hasil_ee.py
+(dataset EE, exp_004, patch 256, PSNR 55,579 dB) - dibuka lewat start.bat atau
+start_hasil.bat.
+
+Berkas ini dipertahankan agar hasil dataset lama masih dapat diperiksa bila
+pembimbing memintanya. Jangan dipakai untuk menampilkan angka Bab IV.
 
 Desain: panel instrumen (lihat frontend/DESIGN_antislop.md dan frontend/theme.css).
 Base gelap, satu aksen amber, angka mono, rail kiri sebagai titik fokus.
@@ -1558,6 +1570,14 @@ def main():
         initial_sidebar_state="expanded",
     )
     st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+
+    # Banner peringatan: GUI ini memakai dataset LAMA, bukan dataset pembimbing.
+    st.error(
+        "**GUI LEGACY — dataset lama (Landsat 9, patch 96).** Angka di halaman ini "
+        "berasal dari protokol sebelum dataset bersama pembimbing dan **tidak sama** "
+        "dengan Bab IV. Untuk angka resmi (exp_004, PSNR 55,579 dB) jalankan "
+        "`start_hasil.bat` atau `start.bat` → *Buka GUI Resmi*."
+    )
 
     model, device, ckpt_loaded, epoch_loaded = load_model()
     sumber, metode, metode_label = render_sidebar(ckpt_loaded, epoch_loaded, device)

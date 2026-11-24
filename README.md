@@ -172,7 +172,20 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 5.2 Siapkan data
+### 5.2 Purwarupa GUI (demo)
+
+```bash
+start.bat            # menu Tkinter → tombol "Buka GUI Resmi"
+# atau langsung:
+start_hasil.bat      # Streamlit di http://localhost:8502
+```
+
+GUI resmi adalah **`frontend/app_hasil_ee.py`** (dataset EE, model `exp_004`).
+`frontend/app.py` adalah GUI lama (dataset Landsat 9) yang **dipertahankan sebagai
+LEGACY** dan menampilkan banner peringatan saat dibuka — jangan dipakai untuk angka
+Bab IV.
+
+### 5.3 Siapkan data
 
 Letakkan dataset bersama pada `EE_Downloads-20261117T080352Z-1-001/EE_Downloads/`,
 lalu bentuk patch:
@@ -182,7 +195,7 @@ python backend/scripts/preprocess_ee_patches.py \
   --patch-size 256 --stride 128 --min-valid 0.9 --save-ndvi
 ```
 
-### 5.3 Latih model utama (resep pembimbing)
+### 5.4 Latih model utama (resep pembimbing)
 
 ```bash
 python backend/scripts/train_exp_001.py \
@@ -190,7 +203,7 @@ python backend/scripts/train_exp_001.py \
   --data-dir dataset/processed/ee_patches_256
 ```
 
-### 5.4 Latih model pembanding
+### 5.5 Latih model pembanding
 
 ```bash
 for a in espcn vdsr edsr; do
@@ -206,7 +219,7 @@ done
 > Model pembanding memakai lr 1×10⁻⁴ + gradient clipping 1,0 karena pada 5×10⁻⁴
 > tanpa clipping EDSR divergen. Pengecualian ini dinyatakan terbuka di Bab III.
 
-### 5.5 Evaluasi dan analisis
+### 5.6 Evaluasi dan analisis
 
 ```bash
 python backend/scripts/evaluate_ee_patches.py \
@@ -218,7 +231,7 @@ python backend/scripts/analisis_ee_bab4.py   # → results/exp_004/analisis_bab4
 python backend/scripts/gambar_bab4_ee.py     # → gambar Bab IV
 ```
 
-### 5.6 Tes
+### 5.7 Tes
 
 ```bash
 pytest -q

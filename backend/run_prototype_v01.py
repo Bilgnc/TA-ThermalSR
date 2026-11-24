@@ -273,7 +273,8 @@ print(f"  Temperature:    {output_dir}/temperature_celsius.npy")
 print(f"  Valid mask:     {output_dir}/valid_mask.npy")
 
 print("\nRun GUI demo:")
-print("  streamlit run frontend/app.py")
+print("  streamlit run frontend/app_hasil_ee.py --server.port 8502   # GUI resmi (dataset EE)")
+print("  (GUI lama dataset Landsat 9: frontend/app.py — LEGACY, jangan untuk angka Bab IV)")
 
 print("\n" + "="*70)
 print("PROTOTYPE v0.1 STATUS: READY FOR DEMO")

@@ -189,7 +189,8 @@ def main() -> None:
         "| B | Skrip praproses & pelatihan | `backend/scripts/` |\n"
         "| C | Metrik resmi + sidecar provenance | `results/metrics/` |\n"
         "| D | Gambar & peta | `results/figures/` |\n"
-        "| E | Purwarupa GUI | `frontend/app.py`, `start.bat` |\n"
+        "| E | Purwarupa GUI resmi | `frontend/app_hasil_ee.py`, `start.bat` / `start_hasil.bat` |\n"
+        "| E2 | GUI lama (LEGACY, dataset Landsat 9) | `frontend/app.py` |\n"
     )
 
     gabung = rapikan_daftar(kepala + toc + "\n\n---\n\n" + isi + ekor)

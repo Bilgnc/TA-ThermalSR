@@ -71,22 +71,25 @@ def run_command(cmd, log_widget, cwd=None):
 # ---------------------------------------------------------------------------
 
 def open_streamlit(log_widget):
-    """Buka GUI Streamlit di browser."""
+    """Buka GUI Streamlit resmi (dataset EE, exp_004) di browser."""
     log_widget.delete(1.0, tk.END)
-    app_path = PROJECT_ROOT / "frontend" / "app.py"
+    # GUI RESMI: dataset pembimbing (EE), model exp_004 — angka yang sama dengan
+    # Bab IV. `app.py` adalah GUI lama (dataset Landsat 9) dan bukan lagi jalur
+    # demo; lihat catatan LEGACY di kepala berkas itu.
+    app_path = PROJECT_ROOT / "frontend" / "app_hasil_ee.py"
     if not app_path.exists():
         messagebox.showerror("Berkas tidak ditemukan",
                              f"GUI tidak ditemukan:\n{app_path}")
         return
 
-    append_log(log_widget, ">>> Menjalankan GUI Streamlit...\n")
-    append_log(log_widget, ">>> Server akan tersedia di http://localhost:8501\n")
+    append_log(log_widget, ">>> Menjalankan GUI Streamlit (dataset EE, exp_004)...\n")
+    append_log(log_widget, ">>> Server akan tersedia di http://localhost:8502\n")
     append_log(log_widget, ">>> Tutup jendela ini untuk menghentikan server.\n\n")
 
     try:
         proc = subprocess.Popen(
             [PY, "-m", "streamlit", "run", str(app_path),
-             "--server.headless=true"],
+             "--server.port", "8502", "--server.headless=true"],
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             text=True, bufsize=1, cwd=str(PROJECT_ROOT),
         )
@@ -98,7 +101,7 @@ def open_streamlit(log_widget):
                 log_widget.after(0, lambda l=line: append_log(log_widget, l))
 
         threading.Thread(target=stream, args=(proc.stdout,), daemon=True).start()
-        log_widget.after(2000, lambda: webbrowser.open("http://localhost:8501"))
+        log_widget.after(3000, lambda: webbrowser.open("http://localhost:8502"))
     except Exception as exc:
         append_log(log_widget, f"\n[ERROR] Gagal menjalankan Streamlit: {exc}\n")
 
@@ -198,7 +201,7 @@ def main():
     header.pack(fill=tk.X)
     ttk.Label(header, text="Thermal Image Super Resolution",
               font=("Segoe UI", 18, "bold")).pack()
-    ttk.Label(header, text="Tugas Akhir - Landsat Thermal + ERA5",
+    ttk.Label(header, text="Tugas Akhir - Landsat 8 ST_B10 + Residual CNN (dataset EE)",
               font=("Segoe UI", 11)).pack()
 
     btn_frame = ttk.Frame(root, padding="16 8")
@@ -211,7 +214,7 @@ def main():
 
     row1 = ttk.Frame(btn_frame)
     row1.pack(fill=tk.X, pady=4)
-    ttk.Button(row1, text="Buka GUI (Streamlit)", width=26,
+    ttk.Button(row1, text="Buka GUI Resmi (Streamlit)", width=26,
                command=lambda: open_streamlit(log_widget)).pack(side=tk.LEFT, padx=6)
     ttk.Button(row1, text="Cek Environment & GPU", width=26,
                command=lambda: check_environment(log_widget)).pack(side=tk.LEFT, padx=6)

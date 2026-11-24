@@ -1,11 +1,16 @@
-"""GUI hasil eksperimen dataset EE (exp_002 / exp_003) — Streamlit.
+"""GUI hasil eksperimen dataset EE — Streamlit. **GUI RESMI untuk demo sidang.**
 
 Memvisualkan keluaran model per patch: LR (baseline bicubic), hasil SR model,
 ground truth HR, dan peta galat — semuanya dalam satuan °C.
 
+Eksperimen yang tersedia (default: **exp_004**, model yang dilaporkan di Bab IV):
+    exp_004 — resep pembimbing L1 + AdamW + 5e-4  → PSNR 55,579 dB
+    exp_002 — resep lama (loss gabungan + Adam)   → PSNR 55,565 dB
+    exp_003 — patch 96 (uji pengaruh ukuran patch) → PSNR 56,49 dB
+
 Jalankan:
     .venv\\Scripts\\python.exe -m streamlit run frontend/app_hasil_ee.py --server.port 8502
-atau klik dua kali `start_hasil.bat`.
+atau klik dua kali `start_hasil.bat`, atau lewat menu `start.bat`.
 
 Catatan: aplikasi ini hanya MEMBACA dataset/checkpoint yang sudah ada.
 Tidak mengubah berkas hasil apa pun.
@@ -33,11 +38,15 @@ from src.evaluation.evaluator import calculate_metrics  # noqa: E402
 from src.models.residual_thermal_sr import ResidualThermalSR  # noqa: E402
 
 EXPERIMENTS = {
-    "exp_002 — patch 256×256 (utama, DEC-024)": {
+    "exp_004 — patch 256, L1 + AdamW + 5e-4 (RESMI, Bab IV)": {
+        "config": ROOT / "configs" / "exp_004.yaml",
+        "ckpt": ROOT / "outputs/checkpoints/exp_004/best_model.pth",
+    },
+    "exp_002 — patch 256, resep lama (loss gabungan + Adam)": {
         "config": ROOT / "configs" / "exp_002.yaml",
         "ckpt": ROOT / "outputs/checkpoints/exp_002/best_model.pth",
     },
-    "exp_003 — patch 96×96 (pembanding setara exp_001)": {
+    "exp_003 — patch 96 (uji pengaruh ukuran patch)": {
         "config": ROOT / "configs" / "exp_003.yaml",
         "ckpt": ROOT / "outputs/checkpoints/exp_003/best_model.pth",
     },
@@ -143,8 +152,9 @@ def panel(ax, img, title, cmap, vmin, vmax, cbar_label="°C"):
 
 st.set_page_config(page_title="Hasil Thermal SR — dataset EE", layout="wide")
 st.title("Hasil Super-Resolution Termal — dataset pembimbing")
-st.caption("exp_002 (patch 256) & exp_003 (patch 96) · model ResidualThermalSR (CNN) · "
-           "dibandingkan terhadap baseline bicubic 4× · metrik hanya pada piksel valid")
+st.caption("exp_004 (resmi, patch 256, L1 + AdamW + 5×10⁻⁴) · exp_002 (resep lama) · "
+           "exp_003 (patch 96) · model ResidualThermalSR (CNN) · dibandingkan terhadap "
+           "baseline bicubic 4× · metrik hanya pada piksel valid")
 
 exp_name = st.sidebar.selectbox("Eksperimen", list(EXPERIMENTS))
 spec = EXPERIMENTS[exp_name]

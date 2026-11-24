@@ -19,10 +19,10 @@ if exist ".venv\Scripts\python.exe" (
 )
 echo.
 
-if not exist "outputs\checkpoints\exp_002\best_model.pth" (
-    echo [ERROR] Checkpoint exp_002 belum ada.
+if not exist "outputs\checkpoints\exp_004\best_model.pth" (
+    echo [ERROR] Checkpoint exp_004 belum ada ^(model resmi yang dilaporkan Bab IV^).
     echo         Jalankan training dulu:
-    echo         .venv\Scripts\python.exe backend\scripts\train_exp_001.py --config configs\exp_002.yaml --data-dir dataset\processed\ee_patches_256
+    echo         .venv\Scripts\python.exe backend\scripts\train_exp_001.py --config configs\exp_004.yaml --data-dir dataset\processed\ee_patches_256
     pause
     exit /b 1
 )
