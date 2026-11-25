@@ -88,6 +88,7 @@ EXTRA = [
     # uji penjaga teks gambar (dibuat 2026-11-25)
     "tests/test_figure_text_parity.py",
     "tests/test_requirements_parity.py",
+    "tests/test_qa_sidecar_portability.py",
     # indeks 45 skrip (dibuat 2026-11-25)
     "backend/scripts/README.md",
     # berkas kelengkapan repo (tahap 6)

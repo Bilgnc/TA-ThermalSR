@@ -258,24 +258,48 @@ def find_qa_sidecar(st_path: str) -> str | None:
       1. <stem>_QA_PIXEL.tif di folder yang sama
       2. dataset/interim/cloud_masked/<stem>_QA_PIXEL.tif
       3. dataset/interim/cloud_masked/<stem>.tif (ekspor gabungan)
+
+    Pencarian **tidak membedakan huruf besar/kecil**. Berkas unduhan langsung dari
+    USGS memakai ekstensi huruf besar (`..._ST_B10.TIF` + `..._QA_PIXEL.TIF`),
+    sedangkan kode ini dulu hanya menyusun kandidat berekstensi `.tif` kecil.
+    Di Windows `Path.exists()` tidak peka huruf sehingga bug itu tersembunyi; di
+    Linux (server kampus) sidecar tidak ditemukan, `qa_available` menjadi False,
+    dan masking QA_PIXEL tidak berjalan padahal berkasnya ada.
     """
     import os
     from pathlib import Path
 
     p = Path(st_path)
-    candidates = [
-        p.with_name(p.stem.replace("_ST_B10", "") + "_QA_PIXEL.tif"),
-        p.with_name(p.stem + "_QA_PIXEL.tif"),
-    ]
-    root = Path(__file__).resolve().parents[3]
     stem = p.stem.replace("_ST_B10", "")
-    candidates += [
-        root / "dataset" / "interim" / "cloud_masked" / f"{stem}_QA_PIXEL.tif",
-        root / "dataset" / "interim" / "cloud_masked" / f"{stem}.tif",
+    root = Path(__file__).resolve().parents[3]
+    dir_utama = p.parent
+    dir_interim = root / "dataset" / "interim" / "cloud_masked"
+
+    # (folder, daftar nama berkas yang dicari) — dicoba berurutan
+    rencana = [
+        (dir_utama, [f"{stem}_QA_PIXEL.tif", f"{p.stem}_QA_PIXEL.tif"]),
+        (dir_interim, [f"{stem}_QA_PIXEL.tif", f"{stem}.tif"]),
     ]
-    for c in candidates:
-        if c.exists():
-            return str(c)
+
+    # 1) coba nama persis (cepat, kasus paling umum)
+    for folder, nama_list in rencana:
+        for nama in nama_list:
+            c = folder / nama
+            if c.exists():
+                return str(c)
+
+    # 2) coba tanpa membedakan huruf besar/kecil
+    for folder, nama_list in rencana:
+        try:
+            isi = os.listdir(folder)
+        except OSError:
+            continue
+        peta = {f.lower(): f for f in isi}
+        for nama in nama_list:
+            asli = peta.get(nama.lower())
+            if asli:
+                return str(folder / asli)
+
     return None
 
 
