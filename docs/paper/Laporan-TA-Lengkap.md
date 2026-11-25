@@ -430,7 +430,7 @@ tanggal uji (+1,24 sampai +1,56 dB).
    penelitian ini.
 7. **Evaluasi.** Evaluasi utama memakai degradasi sintetik pada split uji Jawa Timur;
    evaluasi pada degradasi dunia nyata serta pengulangan multi-seed belum dilakukan.
-8. **Model.** Penelitian ini tidak mengejar arsitektur tercanggih (mis. SwinIR)
+8. **Model.** Penelitian ini tidak mengejar arsitektur tercanggih (mis. SwinIR [25])
    karena keterbatasan VRAM 12 GB. Model pembanding memakai learning rate 1×10⁻⁴ dan
    *gradient clipping* 1,0 karena pada 5×10⁻⁴ tanpa clipping EDSR divergen — 
    pengecualian ini dinyatakan terbuka di Bab III.
@@ -608,7 +608,7 @@ ditentukan rumus, tanpa belajar dari data. Ketiganya menghasilkan citra yang leb
 halus tetapi tidak menambah struktur. Jaringan konvolusi mempelajari pemetaan dari
 data: lapisan awal menangkap pola lokal, lapisan lebih dalam menangkap struktur, dan
 lapisan rekonstruksi menyusun kembali citra [1]. Perkembangan dari SRCNN [1] ke
-VDSR [2], ESPCN [4], EDSR [3], RCAN, sampai SwinIR terutama menyangkut tiga hal:
+VDSR [2], ESPCN [4], EDSR [3], RCAN [24], sampai SwinIR [25] terutama menyangkut tiga hal:
 kedalaman, efisiensi komputasi, dan mekanisme perhatian.
 
 ## 2.3 Arsitektur CNN untuk Super-Resolution
@@ -647,21 +647,21 @@ sehingga perbandingan mencerminkan perbedaan **strategi**, bukan kapasitas.
 
 ### 2.3.5 RCAN dan Mekanisme Perhatian
 
-RCAN memperkenalkan *residual channel attention*: jaringan belajar menimbang kanal
+RCAN [24] memperkenalkan *residual channel attention*: jaringan belajar menimbang kanal
 fitur yang penting. Pendekatan berbasis perhatian inilah yang dipakai pada penelitian
 pasangan tim (Zharif) untuk dataset yang sama; karena itu protokol pelatihan
 disamakan (L1 + AdamW + 5×10⁻⁴) agar perbandingan CNN versus attention bersifat adil.
 
 ### 2.3.6 Transformer: SwinIR
 
-SwinIR memakai *self-attention* berbasis jendela dan mencapai hasil terbaik pada
+SwinIR [25] memakai *self-attention* berbasis jendela dan mencapai hasil terbaik pada
 benchmark SR citra natural. Model ini **tidak diuji** pada penelitian ini karena
 kebutuhan memori dan waktu latihnya melebihi kapasitas RTX 2060 12 GB dalam anggaran
 penelitian. Ketiadaan ini dinyatakan sebagai batasan, bukan diabaikan.
 
 ### 2.3.7 GAN dan Trade-off Persepsi
 
-SRGAN menambahkan *adversarial loss* agar hasil terlihat lebih tajam secara persepsi.
+SRGAN [26] menambahkan *adversarial loss* agar hasil terlihat lebih tajam secara persepsi.
 Trade-off-nya diketahui luas: PSNR/SSIM dapat **turun** sementara ketajaman visual
 naik. Karena metrik utama penelitian ini adalah kedekatan piksel, pendekatan GAN
 tidak dipakai — dan bila dipakai, penurunan PSNR tidak boleh ditafsirkan sebagai
@@ -1188,7 +1188,7 @@ Loss L1 diimplementasikan menghormati mask: `Σ|pred − target|·mask / Σmask`
 `target` di-`nan_to_num` agar piksel tidak valid tidak menghasilkan loss `NaN`.
 Alasan memilih L1 dibanding MSE: L1 tidak mengkuadratkan galat sehingga tepi objek
 tidak "dihaluskan" seperti pada MSE, dan L1 adalah loss standar pada literatur SR
-(EDSR, RCAN, SRGAN). Konsekuensi yang diakui: PSNR secara matematis dioptimalkan oleh
+(EDSR [3], RCAN [24], SRGAN [26]). Konsekuensi yang diakui: PSNR secara matematis dioptimalkan oleh
 MSE, sehingga L1 secara teori dapat memberi PSNR sedikit lebih rendah. Pada data ini
 hal itu **tidak terjadi** (§4.11 butir 5).
 
@@ -1870,7 +1870,7 @@ resolusi asli TIRS, untuk menguji apakah keunggulan bertahan di luar protokol si
 **Untuk pengembangan model.** Dua arah paling menjanjikan: (a) menambahkan **kanal
 pemandu pada resolusi LR** (mis. NDVI yang didegradasi ke 64×64, bukan NDVI 30 m) agar
 tidak terjadi kebocoran informasi; dan (b) membandingkan dengan **arsitektur berbasis
-perhatian** (RCAN) pada dataset dan protokol yang sama, sehingga pertanyaan "apakah
+perhatian** (RCAN [24]) pada dataset dan protokol yang sama, sehingga pertanyaan "apakah
 perhatian membantu pada citra termal" dapat dijawab secara empiris.
 
 **Untuk pemanfaatan praktis.** Model dapat dipakai sebagai pasca-pemrosesan ringan atas
@@ -1974,8 +1974,19 @@ Models for Real-World Sentinel-2 Applications: A Case Study*. ISPRS Annals XI-3-
 Suhu Permukaan Lahan (LST) serta Hubungan Keduanya*. Jurnal Penginderaan Jauh
 Indonesia, 5(2). DOI: `10.12962/jpji.v5i2.10101`.
 
+[24] Zhang, Y., Li, K., Li, K., Wang, L., Zhong, B., & Fu, Y. (2018). *Image
+Super-Resolution Using Very Deep Residual Channel Attention Networks*. ECCV 2018,
+Lecture Notes in Computer Science. DOI: `10.1007/978-3-030-01234-2_18`.
+[25] Liang, J., Cao, J., Sun, G., Zhang, K., Van Gool, L., & Timofte, R. (2021).
+*SwinIR: Image Restoration Using Swin Transformer*. ICCVW 2021. DOI:
+`10.1109/iccvw54120.2021.00210`.
+[26] Ledig, C., Theis, L., Huszár, F., Caballero, J., Cunningham, A., Acosta, A.,
+dkk. (2017). *Photo-Realistic Single Image Super-Resolution Using a Generative
+Adversarial Network*. CVPR 2017. DOI: `10.1109/cvpr.2017.19`.
+
 > Seluruh DOI di atas telah diverifikasi melalui Crossref API (lihat
 > [[📚 INDEX - Referensi Jurnal]] dan [[Paper Corpus]]).
+
 
 ---
 

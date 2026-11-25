@@ -23,6 +23,84 @@
 | 10 | **Label ARSIP pada 13 dokumen lama; Status Dashboard diperbaiki** | ✅ 2026-11-25 |
 | 12 | Pengulangan 3 seed model utama | ⬜ belum |
 | C9 + susulan | **Subbab 2.8–2.10 dipindahkan ke naskah final; Tabel 2.1 & 2.2 ditambahkan** | ✅ 2026-11-25 |
+| C10 | **Sitasi [24]–[26] (RCAN, SwinIR, SRGAN) ditambahkan; tes penjaga sitasi** | ✅ 2026-11-25 |
+
+### Temuan C10 — model disebut tanpa nomor sitasi, dan penjaganya
+
+§2.2.3, §2.3.5, §2.3.6, dan §2.3.7 menyebut **RCAN, SwinIR, SRGAN** tanpa nomor
+sitasi — begitu juga §1.1 butir 8, §3.7, dan §5.3. Padahal draf Bab II sudah memuat
+ketiganya sebagai [24]–[26]. Akibatnya tiga karya yang dibahas cukup panjang berdiri
+tanpa rujukan, dan itu justru bagian yang paling mudah ditanyakan penguji.
+
+#### Verifikasi DOI lebih dulu
+
+Daftar Pustaka naskah menyatakan *"Seluruh DOI di atas telah diverifikasi melalui
+Crossref API"*. Menambah tiga entri tanpa memeriksanya akan membuat pernyataan itu
+tidak benar. Ketiganya diperiksa ke Crossref, lalu **seluruh 25 DOI** diperiksa ulang
+sekaligus (entri [1] memakai arXiv, bukan DOI):
+
+| Entri | DOI | Crossref: judul · venue · tahun | Sitasi |
+|---|---|---|---:|
+| [24] RCAN | `10.1007/978-3-030-01234-2_18` | Image Super-Resolution Using Very Deep Residual Channel Attention Networks · LNCS · 2018 | 4.349 |
+| [25] SwinIR | `10.1109/iccvw54120.2021.00210` | SwinIR: Image Restoration Using Swin Transformer · ICCVW · 2021 | 4.888 |
+| [26] SRGAN | `10.1109/cvpr.2017.19` | Photo-Realistic Single Image SR Using a GAN · CVPR · 2017 | 9.334 |
+
+Hasil: **25/25 DOI resolve**, tidak ada yang gagal. Pemetaan sitasi di Tabel 2.1
+yang baru juga diperiksa terhadap judul sebenarnya — mis. [12] memang Alparone &
+Garzelli 2024 yang judulnya memuat kata *Hypersharpening*, bukan [8] (Fisher 2004,
+klasik tetapi berbeda pendekatan).
+
+#### Sembilan tempat yang disitasi
+
+| Lokasi | Sebelum | Sesudah |
+|---|---|---|
+| §1.1 butir 8 | `(mis. SwinIR)` | `(mis. SwinIR [25])` |
+| §2.2.3 | `EDSR [3], RCAN, sampai SwinIR` | `EDSR [3], RCAN [24], sampai SwinIR [25]` |
+| §2.3.5 | `RCAN memperkenalkan` | `RCAN [24] memperkenalkan` |
+| §2.3.6 | `SwinIR memakai` | `SwinIR [25] memakai` |
+| §2.3.7 | `SRGAN menambahkan` | `SRGAN [26] menambahkan` |
+| §3.7 alasan L1 | `(EDSR, RCAN, SRGAN)` | `(EDSR [3], RCAN [24], SRGAN [26])` |
+| §5.3 usulan | `(RCAN)` | `(RCAN [24])` |
+
+Daftar Pustaka: 23 → **26** entri. Catatan "seluruh DOI terverifikasi Crossref"
+dipindah ke akhir daftar (sempat terselip di antara [23] dan [24]).
+
+#### Penjaga baru: `tests/test_paper_citations.py`
+
+Kesalahan ini tidak terlihat saat membaca dan tidak tertangkap tes gambar, jadi
+dibuat 7 tes:
+
+1. setiap `[n]` yang disitasi ada di Daftar Pustaka
+2. setiap entri Daftar Pustaka benar-benar disitasi (menangkap bagian yang hilang)
+3. nomor entri berurutan tanpa lompat
+4. sebutan **pertama** tiap arsitektur disertai nomor sitasinya
+5. setiap DOI berformat benar dan berada di dalam backtick
+6. setiap rujukan silang `§x.y` bertujuan ada
+7. setiap `DEC-nnn` yang dirujuk ada di `docs/decision_log.md`
+
+**Tes nomor 4 sempat salah dan itu terbukti.** Versi pertamanya mencari
+`RCAN ... [24]` di seluruh dokumen, sehingga saat bug lama disimulasikan (nomor
+dihapus dari §2.2.3) tes tetap **lolos** — karena `RCAN [24]` masih muncul di §5.3.
+Setelah diperbaiki menjadi *sebutan pertama* + jendela 250 karakter, tes menangkap
+tepat dua sitasi yang dihapus. Tanpa simulasi itu, tes yang lemah akan lolos dan
+memberi rasa aman yang salah.
+
+Dua penyesuaian cakupan, keduanya dengan alasan: pemindaian dimulai dari **Bab II**
+(abstrak dan rumusan masalah menyebut model sebagai objek pembanding —
+"mengungguli EDSR, VDSR, dan ESPCN" — yang memang tidak perlu sitasi di tempat),
+dan tes 5 membaca DOI hanya di blok Daftar Pustaka.
+
+#### Verifikasi
+
+| Cek | Hasil |
+|---|---|
+| DOI resolve ke Crossref | **25/25** |
+| Entri Daftar Pustaka | 23 → **26** |
+| Sitasi menganggur / hilang | **0 / 0** |
+| `pytest` repo kerja | 321 → **328 passed** |
+| `pytest` salinan publikasi | **295 passed, 33 skipped** |
+| DOCX | 592 blok · 3,0 MB |
+| `tests/test_paper_citations.py` di salinan publikasi | ikut tersinkron (perlu ditambahkan ke daftar putih `sync_dari_proyek.py`) |
 
 ### Temuan C9 ditutup — Bab II kini 10 subbab
 
