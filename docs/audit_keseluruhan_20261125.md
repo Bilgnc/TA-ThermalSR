@@ -19,7 +19,68 @@
 | 11 | `backend/scripts/README.md` (indeks lengkap) + README repo kerja ditulis ulang | ✅ 2026-11-25 |
 | 6 | **`LICENSE` (MIT), `CONTRIBUTING.md`, `CITATION.cff`, `.env.example`; `.env` masuk `.gitignore`** | ✅ 2026-11-25 |
 | 7 | **`requirements.txt` diperbaiki; `pytest.ini` bersih; `python_requires` 3.10; tes penjaga paritas** | ✅ 2026-11-25 |
-| 8, 10, 12 | CI, label ARSIP naskah lama, 3 seed | ⬜ belum |
+| 8 | **CI GitHub Actions; menemukan & memperbaiki bug portabilitas Linux** | ✅ 2026-11-25 |
+| 10, 12 | Label ARSIP naskah lama, 3 seed | ⬜ belum |
+
+### Tahap 8 — CI, dan bug yang ditemukannya
+
+`.github/workflows/ci.yml`: satu job di `ubuntu-latest`, Python 3.12, dipicu push ke
+`main`, pull request, dan `workflow_dispatch`. `concurrency` membatalkan run lama pada
+ref yang sama untuk menghemat menit CI (repo privat). Torch dipasang dari index CPU
+karena runner tidak punya GPU.
+
+Dua penjaga di dalamnya:
+
+1. **Gagal bila tidak ada tes terkumpul.** Tanpa penjaga ini, `testpaths` yang salah
+   membuat pytest keluar dengan kode 5 dan CI bisa tampak hijau tanpa menguji apa pun.
+2. **Jumlah tes di README harus sama dengan koleksi sebenarnya.** README pernah
+   menyebut 318 sementara kenyataannya 316.
+
+Keduanya diuji lokal lebih dulu: lolos dengan angka benar, gagal dengan angka salah.
+
+#### Bug portabilitas yang ditemukan CI pada run pertama
+
+Run pertama: **1 failed, 288 passed, 27 skipped**.
+
+```
+tests/test_gui_upload_state.py::test_compute_cloud_qc_jalan_pada_berkas_kecil
+  assert qc["qa_available"] is True   ->   assert False is True
+```
+
+Penyebabnya `find_qa_sidecar()` (`backend/src/data/preprocessing.py:254`): fungsi itu
+menyusun kandidat berkas dengan ekstensi **`.tif` huruf kecil**, sedangkan unduhan
+langsung dari USGS memakai **`.TIF` huruf besar**
+(`LC09_..._ST_B10.TIF` + `LC09_..._QA_PIXEL.TIF`).
+
+| | Windows | Linux |
+|---|---|---|
+| `Path.exists()` | tidak peka huruf → ketemu | **peka huruf → tidak ketemu** |
+| Akibat | bug tersembunyi sejak awal | `qa_available=False`, masking QA_PIXEL tidak jalan padahal berkasnya ada |
+
+Dampaknya nyata untuk rencana penelitian: **server kampus memakai Linux**. Data lokal
+memakai `.tif` kecil karena pernah di-rename, sehingga bug ini tidak pernah terlihat
+saat pengembangan di Windows.
+
+Perbaikan: setelah mencoba nama persis, fungsi memindai isi folder dan mencocokkan nama
+tanpa membedakan huruf besar/kecil.
+
+`tests/test_qa_sidecar_portability.py` (baru, 5 tes) menguji sidecar `.tif` dan `.TIF`,
+campuran kapitalisasi, tanpa sidecar, dan folder yang tidak ada. **Tes ini lulus di
+Windows baik sebelum maupun sesudah perbaikan** — dibuktikan dengan menyimulasikan bug
+lalu menjalankannya. Penjaganya memang CI Linux, dan itulah gunanya.
+
+#### Hasil akhir
+
+| | Tes terkumpul | Lulus | Skip |
+|---|---:|---:|---:|
+| Repo kerja (Windows, RTX 2060) | 321 | **321** | 0 |
+| Salinan bersih (Windows) | 321 | 295 | 26 |
+| CI (Linux, CPU) | 321 | 294 | 27 |
+
+Selisih 1 tes antara Windows dan Linux terjelaskan: `test_residual_thermal_sr.py:168`
+berjalan di mesin ber-CUDA dan skip di runner CPU. Seluruh 27 skip di CI sah — semuanya
+butuh artefak di-`.gitignore` (dataset mentah, checkpoint, `demo_bundle/`, dataset terpak,
+hasil uji berpasangan, vault).
 
 ### Tahap 7 — dependensi & konfigurasi tes
 
