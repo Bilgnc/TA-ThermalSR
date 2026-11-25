@@ -33,6 +33,7 @@ results/**/*.npy
 .streamlit/secrets.toml
 .env
 .env.*
+!.env.example
 
 # Catatan eksperimen ditulis tes ke folder ini (vault tidak ikut repo)
 Obsidian/

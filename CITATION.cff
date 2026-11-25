@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "Jika memakai kode ini, silakan sitasi seperti di bawah."
+title: "ResidualThermalSR: Super-Resolution 4x Citra Termal Landsat 8 ST_B10 dengan Residual Convolutional Neural Network"
+abstract: >-
+  Kode penelitian Tugas Akhir untuk super-resolution faktor 4x pada band termal
+  Landsat 8 Collection 2 Level-2 (ST_B10), menggunakan ResidualThermalSR: jaringan
+  residual konvolusi dengan sub-piksel konvolusi (PixelShuffle) dan kepala residual
+  berinisialisasi nol di atas basis bicubic. Model dilatih pada dataset bersama
+  pembimbing (15 scene, 3 kelompok kabupaten/kota di Jawa, 2020-2025) dengan loss L1,
+  optimizer AdamW, dan learning rate 5e-4. Pada 904 patch uji, model mencapai PSNR
+  55,579 dB dibandingkan baseline bicubic 54,067 dB (+1,513 dB) dan menang pada
+  seluruh 904 patch. Dibandingkan pula dengan ESPCN, VDSR, dan EDSR pada protokol
+  identik.
+type: software
+authors:
+  - family-names: "Hibatulloh"
+    given-names: "Bilal"
+    affiliation: "Program Studi Teknik Informatika, Fakultas Teknologi Informasi, Universitas Budi Luhur"
+repository-code: "https://github.com/Bilgnc/TA-ThermalSR"
+url: "https://github.com/Bilgnc/TA-ThermalSR"
+license: MIT
+version: "0.2.0"
+date-released: "2026-11-25"
+keywords:
+  - super-resolution
+  - thermal imaging
+  - Landsat 8
+  - ST_B10
+  - land surface temperature
+  - residual CNN
+  - PyTorch
+  - remote sensing

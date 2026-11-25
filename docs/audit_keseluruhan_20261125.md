@@ -17,7 +17,36 @@
 | 9b | **Regenerasi Gambar 3.1 dan 3.2 agar sesuai pipeline dataset EE** | ✅ 2026-11-25 |
 | 5 | **Arsipkan 36 skrip mati + 12 config duplikat; tulis indeks 45 skrip** | ✅ 2026-11-25 |
 | 11 | `backend/scripts/README.md` (indeks lengkap) + README repo kerja ditulis ulang | ✅ 2026-11-25 |
-| 6–8, 10, 12 | LICENSE, `.env.example`, CI, label ARSIP naskah lama, 3 seed | ⬜ belum |
+| 6 | **`LICENSE` (MIT), `CONTRIBUTING.md`, `CITATION.cff`, `.env.example`; `.env` masuk `.gitignore`** | ✅ 2026-11-25 |
+| 7–8, 10, 12 | requirements, `pytest.ini`, CI, label ARSIP naskah lama, 3 seed | ⬜ belum |
+
+### Tahap 6 — kelengkapan repo
+
+Empat berkas yang sebelumnya tidak ada:
+
+| Berkas | Isi | Catatan |
+|---|---|---|
+| `LICENSE` | MIT + batas cakupan | memisahkan kode (MIT) dari naskah TA (hak cipta penulis) dan PDF pihak ketiga |
+| `CONTRIBUTING.md` | panduan verifikasi + aturan kerja | ditulis untuk dua pembaca: pembimbing dan penulis |
+| `CITATION.cff` | metadata sitasi CFF 1.2.0 | GitHub menampilkan tombol "Cite this repository" |
+| `.env.example` | 10 variabel lingkungan yang benar-benar dipakai | menegaskan bahwa **tidak ada** API key yang dibutuhkan |
+
+**Celah keamanan yang ditemukan:** `.gitignore` repo kerja **tidak memuat `.env`**.
+Bila penulis membuat `.env` berisi `GEE_PROJECT` atau kredensial lain, berkas itu akan
+ikut ter-commit. Ditambahkan `.env`, `.env.*`, dengan negasi `!.env.example`; diuji
+dengan `git check-ignore` (`.env` → ter-ignore, `.env.example` → terlacak).
+
+Sekaligus ditambahkan `paper/` (32 MB PDF pihak ketiga — risiko hak cipta bila repo
+dibuka) dan media `TA_Meet/*.mp4|wav`.
+
+**`CONTRIBUTING.md`** memuat tiga hal yang tidak ada di dokumen lain:
+
+1. **Urutan baca 7 langkah** untuk pembimbing, dari tabel pemetaan sampai naskah.
+2. **Definisi "verifikasi persamaan"** — mencocokkan *operator*, bukan kata; disertai
+   tabel 8 persamaan dengan `path:baris` yang sudah diverifikasi satu per satu.
+3. **Tiga jebakan arsitektur** yang paling mungkin ditanyakan penguji: `PixelShuffle`
+   menghasilkan 64 kanal (bukan 1), adanya batas `α·tanh`, dan urutan `PixelShuffle`
+   sebelum kepala residual — berbeda dari ESPCN asli.
 
 ### Tahap 5 — hasil pembersihan
 

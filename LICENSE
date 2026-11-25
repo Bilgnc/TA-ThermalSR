@@ -1,0 +1,41 @@
+MIT License
+
+Copyright (c) 2026 Bilal Hibatulloh
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+## Cakupan lisensi
+
+**Berlaku untuk:** seluruh kode sumber di repository ini — `backend/`, `frontend/`,
+`tests/`, `configs/`, dan `scripts/`.
+
+**Tidak mencakup:**
+
+1. **Naskah Tugas Akhir** (`docs/paper/`, `Obsidian/10_Paper/`). Teks akademik
+   tetap hak cipta penulis; kutipan mengikuti kaidah sitasi ilmiah, bukan lisensi
+   perangkat lunak.
+2. **Data Landsat.** Landsat 8 Collection 2 Level-2 adalah domain publik USGS
+   (*public domain*), diakses melalui Google Earth Engine dengan Syarat Layanan
+   Google. Data tidak disertakan di repository ini.
+3. **Paper pihak ketiga** di folder `paper/` (jika ada) — hak cipta masing-masing
+   penulis dan penerbit; disimpan hanya untuk keperluan studi.
+4. **Berkas model terlatih** (`.pth`) — tidak disertakan karena ukuran, dan dapat
+   dibangun ulang dari konfigurasi yang tersedia.
