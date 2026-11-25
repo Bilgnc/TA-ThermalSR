@@ -87,6 +87,7 @@ EXTRA = [
     "docs/_ARSIP_ANGKA_RESMI_20261029.md",
     # uji penjaga teks gambar (dibuat 2026-11-25)
     "tests/test_figure_text_parity.py",
+    "tests/test_requirements_parity.py",
     # indeks 45 skrip (dibuat 2026-11-25)
     "backend/scripts/README.md",
     # berkas kelengkapan repo (tahap 6)

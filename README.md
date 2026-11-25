@@ -58,7 +58,7 @@ dan [`results/exp_004/eval_test.json`](results/exp_004/eval_test.json).
 │   │   └── inference/     # Inferencer
 │   └── scripts/           # 45 skrip — indeks: backend/scripts/README.md
 ├── configs/               # 7 aktif: exp_001…004 + cmp_ee4c_{edsr,espcn,vdsr}
-├── tests/                 # 29 berkas unit test, 318 tes
+├── tests/                 # 30 berkas unit test, 316 tes
 ├── frontend/              # Purwarupa Streamlit
 ├── docs/
 │   ├── paper/             # Naskah TA lengkap (Bab I–V)
@@ -238,12 +238,12 @@ pytest -q
 ```
 
 Hasil yang diharapkan pada salinan bersih (tanpa dataset, checkpoint, dan vault):
-**283 passed, 26 skipped, 0 failed**. Tes yang memerlukan artefak di-`.gitignore`
+**290 passed, 26 skipped, 0 failed** (total 316). Tes yang memerlukan artefak di-`.gitignore`
 (dataset mentah, checkpoint, `demo_bundle/`, vault Obsidian) otomatis **skip**, bukan
 gagal — jadi bila muncul kegagalan, itu benar-benar masalah kode, bukan artefak yang
 hilang.
 
-Pada mesin yang lengkap (punya dataset dan checkpoint) hasilnya **318 passed**.
+Pada mesin yang lengkap (punya dataset dan checkpoint) hasilnya **316 passed**.
 
 ---
 

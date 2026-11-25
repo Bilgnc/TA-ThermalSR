@@ -1,34 +1,64 @@
 # Dependensi proyek Thermal Image Super Resolution (Tugas Akhir)
 #
+# Cara pakai:
+#     pip install -r requirements.txt
+#
+# Untuk reproduksi PERSIS (semua paket terkunci versi):
+#     pip install -r requirements.lock.txt        # mesin ber-GPU (Windows)
+#     pip install -r requirements-cpu.txt         # laptop sidang tanpa GPU
+#     pip install -r requirements-linux.txt       # server kampus (Linux)
+#
+# Berkas *.lock.txt / *-cpu.txt / *-linux.txt adalah snapshot `pip freeze`
+# lengkap (termasuk dependensi transitif). Berkas INI hanya dependensi langsung
+# dengan batas bawah yang sudah diuji — lebih mudah dibaca, tidak mengunci versi.
+#
 # PyTorch TIDAK dicantumkan di sini karena harus dipasang dari index CUDA
 # agar GPU RTX 2060 terpakai. Lihat setup_env.bat untuk urutan pemasangan.
 #
 # PyTorch CUDA (jalankan terpisah):
 #   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
 
+# --- Numerik & citra -------------------------------------------------------
 numpy>=2.0.0
-scikit-image>=0.24.0
-scikit-learn>=1.3.0
 scipy>=1.11.0
-pyyaml>=6.0
-matplotlib>=3.7.0
+scikit-image>=0.24.0
 Pillow>=10.0.0
-pandas>=2.0.0
+pandas>=2.0.0          # hanya dipakai notebook (notebooks/*.ipynb), bukan pipeline
+matplotlib>=3.7.0
+
+# --- Konfigurasi & utilitas ------------------------------------------------
+pyyaml>=6.0
 tqdm>=4.65.0
 
-# Data geospasial
+# psutil WAJIB, bukan opsional: frontend/app.py memakainya untuk membaca RAM
+# tersedia. Bila tidak terpasang, render_guard() mengembalikan True ("pemeriksaan
+# dilewati") sehingga render mosaik yang butuh puncak ± 6,7 GB tetap dijalankan
+# dan berakhir OOM — tepat pada laptop sidang yang justru perlu dijaga.
+psutil>=5.9.0
+
+# --- Data geospasial -------------------------------------------------------
 rasterio>=1.3.0
 xarray>=2024.1.0
 netCDF4>=1.6.0
 
-# GUI
-streamlit>=1.30.0
+# --- Google Earth Engine ---------------------------------------------------
+# Diimpor oleh 3 skrip aktif: export_java_gee.py, export_ee_v2.py,
+# download_from_drive_ee.py. Tanpa paket ini ketiganya gagal ImportError.
+# Autentikasi memakai OAuth (`earthengine authenticate`), bukan API key —
+# lihat .env.example dan docs/gee_iam_fix.md.
+earthengine-api>=1.7.0
 
-# Pengujian
+# --- GUI -------------------------------------------------------------------
+streamlit>=1.30.0
+plotly>=5.18.0          # dipakai frontend/app.py (GUI LEGACY); tetap diperlukan
+                        # karena tests/test_gui_smoke.py merender app.py
+
+# --- Pengujian -------------------------------------------------------------
 pytest>=7.4.0
 
-# Ekspor dokumen (draf TA -> DOCX/PDF) + pembacaan PDF
+# --- Ekspor dokumen (draf TA -> DOCX/PDF) ----------------------------------
 python-docx>=1.1.0
 reportlab>=4.0.0        # PDF murni-Python (jalan juga di Linux server kampus)
-pypdf>=4.0.0
+pypdf>=4.0.0            # dipakai tests/test_doc_exports.py
 pywin32>=306; sys_platform == "win32"   # DOCX->PDF kualitas cetak via Word
+

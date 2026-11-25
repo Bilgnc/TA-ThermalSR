@@ -18,7 +18,56 @@
 | 5 | **Arsipkan 36 skrip mati + 12 config duplikat; tulis indeks 45 skrip** | ✅ 2026-11-25 |
 | 11 | `backend/scripts/README.md` (indeks lengkap) + README repo kerja ditulis ulang | ✅ 2026-11-25 |
 | 6 | **`LICENSE` (MIT), `CONTRIBUTING.md`, `CITATION.cff`, `.env.example`; `.env` masuk `.gitignore`** | ✅ 2026-11-25 |
-| 7–8, 10, 12 | requirements, `pytest.ini`, CI, label ARSIP naskah lama, 3 seed | ⬜ belum |
+| 7 | **`requirements.txt` diperbaiki; `pytest.ini` bersih; `python_requires` 3.10; tes penjaga paritas** | ✅ 2026-11-25 |
+| 8, 10, 12 | CI, label ARSIP naskah lama, 3 seed | ⬜ belum |
+
+### Tahap 7 — dependensi & konfigurasi tes
+
+Empat cacat ditemukan, dua di antaranya berdampak langsung.
+
+**a. `earthengine-api` tidak ada di `requirements.txt`** (KRITIS). Tiga skrip aktif
+mengimpor `ee`: `export_java_gee.py`, `export_ee_v2.py`, `download_from_drive_ee.py`.
+Mengikuti README (`pip install -r requirements.txt`) lalu menjalankan skrip GEE
+berakhir `ImportError: No module named 'ee'`. Paketnya sudah ada di ketiga berkas
+`*.lock.txt`, tetapi tidak di berkas yang dibaca pengguna.
+
+**b. `psutil` tidak ada, dan ketiadaannya membuat pengaman RAM gagal terbuka**
+(TINGGI). `frontend/app.py:995` memakai `psutil` untuk membaca RAM. Bila paket itu
+tidak terpasang, `render_guard()` mengembalikan **`True`** dengan alasan "pemeriksaan
+dilewati" — sehingga render mosaik yang butuh puncak ± 6,7 GB tetap dijalankan dan
+berakhir OOM. Ini justru terjadi pada laptop sidang 8 GB yang seharusnya dilindungi
+oleh pengaman tersebut. Karena itu `psutil` dideklarasikan sebagai dependensi wajib,
+bukan opsional.
+
+**c. `plotly` tidak terdaftar** meski `frontend/app.py` mengimpornya di tingkat modul
+dan `tests/test_gui_smoke.py` merender berkas itu.
+
+**d. `scikit-learn` terdaftar padahal tidak diimpor di mana pun** (hanya tersisa di
+`legacy/test_smoke.py` yang kini diarsipkan).
+
+**`pytest.ini`:** `testpaths = tests legacy` sementara `legacy/` ada di `.gitignore`.
+Pada salinan bersih, pytest mengoleksi 307 tes, bukan angka yang dilaporkan — sehingga
+"N passed" tidak dapat direproduksi. Diubah menjadi `testpaths = tests`; `legacy/`
+(4 berkas, 9 tes) dipindah ke `G:/TA/_arsip_media/legacy_20261125/`. Tes legacy yang
+masih relevan (`test_normalize_image`) ternyata sudah ada padanannya di
+`tests/test_pipeline.py:13`, jadi tidak ada cakupan yang hilang.
+
+**`setup.py`:** `python_requires=">=3.9"` tidak benar. Enam modul memakai sintaks union
+PEP 604 (`X | None`) pada anotasi fungsi **tanpa** `from __future__ import annotations`,
+sehingga anotasi dievaluasi saat impor dan Python 3.9 gagal dengan
+`TypeError: unsupported operand type(s) for |`. Diubah menjadi `>=3.10`, dan prasyarat
+Python dicantumkan di README.
+
+**Tes penjaga baru:** `tests/test_requirements_parity.py` (7 tes) memastikan (i) setiap
+import pihak ketiga punya entri requirements, (ii) tidak ada paket terdaftar yang tidak
+dipakai, (iii) tiga paket kritis tidak hilang lagi, (iv) `python_requires >= 3.10`,
+(v) `testpaths` tidak menunjuk folder yang di-`.gitignore`.
+
+Uji negatif dilakukan: `earthengine-api` dihapus sementara dari `requirements.txt` →
+tes **gagal** dengan pesan yang menunjuk berkas pemakainya, lalu dipulihkan.
+
+Jumlah tes: **316** (309 + 7 penjaga baru). Pada salinan bersih: **290 passed,
+26 skipped**.
 
 ### Tahap 6 — kelengkapan repo
 
@@ -124,7 +173,8 @@ yang memaku path absolut mesin penulis:
 | `test_figure_text_parity` arsitektur | butuh checkpoint `exp_004` | `skipif` |
 | `test_penulis_vault_menunjuk_di_dalam_repo` | memaku `endswith("/TA/Anthel")` — mustahil lulus di checkout lain | diubah memeriksa **relasi** (vault di dalam root repo) |
 
-Hasil: repo publikasi **283 passed, 26 skipped, 0 failed**; repo kerja **318 passed**.
+Hasil: repo publikasi **283 passed, 26 skipped, 0 failed**; repo kerja **318 passed**
+(kemudian menjadi 309 setelah `legacy` dikeluarkan dari `testpaths` — lihat tahap 7).
 
 **b. Tes menulis catatan ke dalam repo.** `experiment_tracker` membuat
 `Obsidian/08_Experiments/` setiap kali tes berjalan, sehingga salinan bersih langsung
