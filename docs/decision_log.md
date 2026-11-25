@@ -344,6 +344,20 @@ Status: PENDING_SUPERVISOR_APPROVAL
 
 ---
 
+## DEC-028 - ERA5-Land Tidak Dipakai sebagai Kanal Masukan Model
+
+Date: 2026-11-25
+Decision: ERA5-Land **tidak** dipakai sebagai kanal masukan model. ERA5 tetap dilaporkan karena tersedia pada dataset bersama pembimbing, tetapi hanya sebagai konteks lingkungan — bukan sebagai masukan jaringan.
+Reason: Ketidaksesuaian skala. ERA5-Land beresolusi ±0,1° (setara ±11 km), sedangkan target rekonstruksi 30 m — selisih ±370×. Menambahkan kanal berskala jauh lebih kasar daripada target membuat kontribusinya tidak dapat dipisahkan dari efek resolusi: bila PSNR naik, tidak dapat dibuktikan apakah kenaikan berasal dari informasi ERA5 atau dari regularisasi tambahan. Selain itu, satu nilai ERA5 mencakup ±11 km sehingga praktis konstan di dalam satu patch 256² (±7,7 km) — kanal itu tidak membawa variasi spasial di dalam patch.
+Evidence: `configs/exp_004.yaml` (`use_era5_aux: false`, `use_ndvi_aux: false`); `backend/src/data/preprocessing.py` (loader hanya membaca `ST_B10`); metadata `dataset/processed/ee_patches_256/manifest.json`; eksperimen pembanding tanpa ERA5 = seluruh exp_002/003/004.
+Supervisor approval: Tidak diminta — ini pembatasan lingkup, bukan perubahan arah penelitian. Dicatat agar tidak menimbulkan ambiguitas di bab hasil.
+Impact on code: Tidak ada perubahan. Kanal masukan tetap 1 (satu band termal).
+Impact on paper: Bab II §2.5 dan §2.10 (kerangka pemikiran), Bab III §3.3.2 (sumber data), Bab V §5.3 (usulan pengembangan: uji ERA5 sebagai kanal masukan terpisah).
+Status: ACCEPTED
+Supersedes: DEC-006 (yang masih berstatus BLOCKED dan tidak pernah ditutup)
+
+---
+
 ## Next Decisions Required Before Phase 1 (Data Foundation)
 1. Landsat product/band selection
 2. ERA5 role (A or B)

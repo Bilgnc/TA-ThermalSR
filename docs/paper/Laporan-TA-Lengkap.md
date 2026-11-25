@@ -167,7 +167,7 @@ penelitian ini bermanfaat dan dapat dilanjutkan oleh peneliti berikutnya.
 ## g. Daftar Isi
 
 Bagian Awal (a–j) · **BAB I PENDAHULUAN** (1.1–1.6) · **BAB II LANDASAN TEORI**
-(2.1–2.7) · **BAB III METODOLOGI PENELITIAN** (3.1–3.11) · **BAB IV HASIL DAN
+(2.1–2.10) · **BAB III METODOLOGI PENELITIAN** (3.1–3.11) · **BAB IV HASIL DAN
 PEMBAHASAN** (4.1–4.11) · **BAB V PENUTUP** (5.1–5.3) · Daftar Pustaka ·
 Lampiran
 
@@ -175,6 +175,8 @@ Lampiran
 
 | Nomor | Nama Tabel | Halaman |
 |---|---|---|
+| Tabel 2.1 | Keluarga pendekatan peningkatan resolusi citra termal | … |
+| Tabel 2.2 | Perbandingan penelitian terkait dan posisi penelitian ini | … |
 | Tabel 3.1 | Karakteristik data Landsat 8 yang dipakai | … |
 | Tabel 3.2 | Wilayah sampel dan pembagian data | … |
 | Tabel 3.3 | Spesifikasi dataset patch | … |
@@ -402,7 +404,7 @@ tanggal uji (+1,24 sampai +1,56 dB).
 1. **Data.** Landsat 8 Collection 2 Level-2 band `ST_B10`, **15 scene** (3 kelompok
    kabupaten × 5 tanggal, 2020–2025) sesuai dataset bersama pembimbing. ERA5-Land
    tersedia pada dataset tetapi **tidak dipakai sebagai masukan model** karena
-   ketidaksesuaian skala spasial (±11 km berbanding grid 30 m) — keputusan DEC-021.
+   ketidaksesuaian skala spasial (±11 km berbanding grid 30 m) — keputusan DEC-028.
 2. **Degradasi sintetik.** Pasangan latih dibuat secara **sintetik** dengan penurunan
    skala bicubic 4× (LR 64 × 64 dari HR 256 × 256). Ini adalah kerangka
    *reduced-resolution reconstruction*; penelitian ini **tidak** mengklaim melakukan
@@ -771,6 +773,114 @@ model dapat diukur sebagai selisih, bukan sebagai angka absolut. Karena data ter
 tropis didominasi area homogen, PSNR absolut mudah menyesatkan; analisis tekstur
 (§4.5) ditambahkan untuk memeriksa hal ini.
 
+## 2.8 Penelitian Terkait: Keluarga Pendekatan Peningkatan Resolusi Termal
+
+Literatur yang relevan tidak tersusun sebagai satu garis kemajuan, melainkan sebagai
+**delapan keluarga pendekatan** dengan syarat data dan keterbatasan yang berbeda.
+Tabel 2.1 memetakannya, karena pilihan pendekatan menentukan apa yang boleh
+diklaim pada Bab IV.
+
+**Tabel 2.1** Keluarga pendekatan peningkatan resolusi citra termal dan keterbatasannya
+
+| Keluarga | Wakil | Prinsip | Syarat data | Keterbatasan untuk kasus ini |
+|---|---|---|---|---|
+| Interpolasi klasik | nearest, bilinear, bicubic | bobot tetap, tanpa belajar | satu citra | tidak menambah struktur; dipakai sebagai **baseline**, bukan solusi |
+| *Downscaling* statistik | [11], [13] | hubungan LST dengan indeks vegetasi/tutupan lahan | LST + indeks pendamping | asumsi hubungan stabil di luar wilayah latih; menambah ketidakpastian emisivitas [19] |
+| Fusi dua sensor | [15] | Sentinel-2 (tajam) + Landsat (termal) | dua sensor pada waktu hampir sama | memerlukan ketersediaan simultan; diurnal tropis sering berawan |
+| *Hypersharpening* | [12] | band reflektif OLI menajamkan TIRS | OLI + TIRS satu scene | memerlukan band reflektif; tidak menguji kemampuan termal berdiri sendiri |
+| SR termal multi-citra | [6] | beberapa observasi saling melengkapi | citra sejajar geometris & temporal | sulit dipenuhi pada satelit tropis |
+| SR termal *single-image* (kamera) | [5], [7] | satu citra termal, jaringan konvolusi | satu citra | dibangun pada citra kamera tangan: cakupan sempit, tanpa atmosfer, kontras tinggi |
+| Generatif / difusi | [14] | prior generatif lintas skala | citra termal + referensi | berisiko menghasilkan detail yang tidak ada — berbahaya bila keluarannya berupa nilai suhu |
+| **Penelitian ini** | — | SR *single-image* pada **satu band termal satelit** | satu band `ST_B10` | degradasi sintetik; resolusi native sensor tetap ±100 m |
+
+Dua hal yang perlu dibaca dari tabel tersebut.
+
+**Pertama, pendekatan yang paling akurat secara visual belum tentu yang paling sah
+untuk data suhu.** Pendekatan generatif [14] dan berbasis persepsi dapat menghasilkan
+tekstur yang meyakinkan tetapi tidak terverifikasi secara radiometrik; untuk keperluan
+pemetaan panas, piksel yang "terlihat tajam" tetapi salah nilainya lebih berbahaya
+daripada piksel yang jujur tetap kabur. Karena itu penelitian ini memilih metrik
+kedekatan piksel (PSNR, SSIM, MAE), bukan metrik persepsi (§2.3.7).
+
+**Kedua, keluarga yang paling banyak dipakai di Indonesia adalah *downscaling*
+statistik dan fusi sensor** — keduanya memerlukan data pendamping yang tidak selalu
+tersedia. Kajian LST di Indonesia yang paling relevan justru bekerja pada **resolusi
+asli** data: estimasi LST Lamongan [18], pola suhu Surabaya [21], pengaruh tutupan
+lahan Jakarta [17], variasi suhu Jawa Timur [16], dan variasi spasial Jawa bagian
+selatan [20]. Emisivitas dari NDVI [19] serta keterkaitan multitemporal NDVI–LST [23]
+melengkapi gambaran bahwa fokus komunitas adalah **penurunan dan pemetaan** LST,
+bukan rekonstruksi resolusinya. Satu pengecualian penting adalah peningkatan resolusi
+LST melalui fusi Sentinel-2 + Landsat [15], yang memang menaikkan ketajaman tetapi
+mensyaratkan dua sensor tersedia berdekatan waktunya.
+
+Dengan demikian celah yang disasar penelitian ini bersifat **operasional**: dapatkah
+resolusi dinaikkan bila hanya **satu band termal** yang tersedia, tanpa sensor
+pendamping, tanpa citra multi-waktu, dan tanpa prior generatif?
+
+## 2.9 Posisi Penelitian: Celah dan Kebaruan
+
+**Tabel 2.2** Perbandingan penelitian terkait dan posisi penelitian ini
+
+| Penelitian | Data | Kanal | SR 4× | Baseline pembanding | Perlakuan piksel tidak sah | Uji berpasangan |
+|---|---|---|---|---|---|---|
+| SRCNN [1] | natural | RGB | ya | bicubic | tidak dilaporkan | tidak |
+| ESPCN [4] | natural | RGB | ya | bicubic | tidak dilaporkan | tidak |
+| EDSR [3] | natural | RGB | ya | bicubic | tidak dilaporkan | tidak |
+| TherISuRNet [5] | termal kamera | 1 | ya | bicubic | tidak dilaporkan | tidak |
+| Wagner dkk. [9] | Landsat 5 | reflektif | ya | — | tidak dilaporkan | tidak |
+| Chang & Luo [10] | penginderaan jauh | multiband | ya | bicubic | tidak dilaporkan | tidak |
+| Fusi Sentinel-2 + Landsat [15] | dua sensor | termal + optik | peningkatan resolusi | — | sebagian | tidak |
+| Kajian LST Indonesia [16]–[21], [23] | Landsat / Sentinel-3 | termal | **tidak** | — | sebagian | tidak |
+| **Penelitian ini** | **Landsat 8 `ST_B10`** | **1 (termal)** | **ya** | **nearest / bilinear / bicubic + ESPCN + VDSR + EDSR** | **ya — rentang fisik 250–345 K, patch ≥ 90 % valid** | **ya (Wilcoxon, r_rb, win-rate)** |
+
+Tiga celah yang diisi penelitian ini:
+
+1. **Domain.** SR 4× pada **satu band termal Landsat** untuk wilayah sampel Jawa
+   belum dilaporkan pada literatur yang berhasil ditelusuri penulis. Literatur SR
+   termal terdekat dibangun pada citra kamera tangan [5], [6], [7], dan literatur
+   Indonesia bergerak pada pemetaan LST resolusi asli [16]–[21], [23] atau fusi dua
+   sensor [15].
+2. **Protokol yang sadar-keterbatasan data.** Dua hal yang jarang dilaporkan
+   bersamaan: (i) pembagian data **spasial per provinsi**, karena satu lokasi muncul
+   pada lima tanggal dengan tumpang tindih area sah 87–98 %; dan (ii) metrik yang
+   **hanya menghitung piksel sah**, dengan ambang patch ≥ 90 %.
+3. **Kejujuran evaluasi.** Seluruh patch uji dihitung (bukan subset), kasus
+   **terburuk–median–terbaik** dilaporkan, dan selisih antar-model diuji berpasangan
+   dengan ukuran efek — bukan hanya rata-rata dan contoh terbaik.
+
+Perlu dinyatakan terbuka bahwa **protokol masking penelitian ini bukan yang paling
+kuat di antara keluarga di atas**: karena dataset yang dipakai tidak menyertakan band
+`QA_PIXEL`, mask dibangun dari rentang suhu fisik 250–345 K, bukan dari deteksi awan
+produk USGS. Konsekuensinya, klaim "bebas awan" tidak dibuat (§3.4.2), dan penelitian
+ini **tidak** menjadikan masking berbasis bit kualitas sebagai kontribusinya.
+
+Kebaruan yang diklaim karena itu bersifat **terapan dan metodologis**, bukan penemuan
+arsitektur baru. Model usulan adalah kombinasi yang sadar risiko dari gagasan yang
+sudah mapan — *residual learning* [2], [3], sub-piksel konvolusi [4], dan koreksi
+terbatas di atas basis bicubic (§3.5.1) — diuji dengan protokol yang dapat
+direproduksi dan angka yang dapat ditelusuri ke berkas metrik.
+
+## 2.10 Kerangka Pemikiran
+
+Alur penalaran penelitian ini menghubungkan masalah praktis pada §2.1 sampai pilihan
+protokol evaluasi pada §2.7, lalu menutup dengan posisi penelitian pada §2.9:
+
+| Tahap | Pertanyaan | Landasan teori | Terjawab di |
+|---|---|---|---|
+| Masalah | Mengapa detail LST penting tetapi tidak tersedia? | §2.1 — resolusi termal ±100 m, *mixed pixel*, geometri orbit | §1.1, §3.3.3 |
+| Pendekatan | Bagaimana merekonstruksi detail secara sah? | §2.2 — SR *ill-posed*, prior dipelajari dari data | §3.4, §3.5 |
+| Alat | Arsitektur apa yang sesuai dengan keterbatasan VRAM? | §2.3 — residual, sub-piksel, tanpa *batch-norm* | §3.5 |
+| Konteks | Apa yang sudah dilakukan pada domain serupa? | §2.4–§2.5 — SR termal, *downscaling* LST | §2.8 |
+| Kualitas data | Bagaimana memperlakukan piksel tidak sah? | §2.6 — mask rentang fisik, *masked loss* | §3.4.2 |
+| Penilaian | Bagaimana mengukur tanpa menipu diri? | §2.7 — PSNR/SSIM/MAE bermask, Wilcoxon | §3.8, §4.4 |
+| Kebaruan | Di mana posisi penelitian ini? | §2.9 — celah dan kontribusi | §2.9, §5.1 |
+
+Satu hal yang sengaja **tidak** dimasukkan ke kerangka ini: pemanfaatan ERA5-Land
+sebagai kanal masukan. Datanya tersedia pada dataset, tetapi resolusinya ±11 km
+berbanding target 30 m, sehingga kontribusinya tidak dapat dipisahkan dari efek
+resolusi (DEC-028). Pilihan ini dinyatakan di §3.3.2 dan menjadi usulan pengembangan
+pada §5.3, bukan bagian dari klaim hasil.
+
 ---
 
 # BAB III — METODOLOGI PENELITIAN
@@ -834,7 +944,7 @@ ERA5-Land tersedia pada dataset (resolusi ±0,1°, setara ±11 km) tetapi **tida
 dipakai sebagai kanal masukan model**. Alasannya ketidaksesuaian skala: ERA5
 beresolusi kilometer, sedangkan target rekonstruksi beresolusi meter, sehingga
 kontribusinya sebagai konteks tidak dapat dipisahkan dari efek resolusi. Keputusan
-ini dicatat di `docs/decision_log.md` (DEC-021) agar tidak menimbulkan ambiguitas di
+ini dicatat di `docs/decision_log.md` (DEC-028) agar tidak menimbulkan ambiguitas di
 bab hasil. ERA5 tetap dilaporkan karena tersedia pada dataset dan menjadi dasar
 usulan pengembangan pada Bab V.
 

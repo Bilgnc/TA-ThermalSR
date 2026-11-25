@@ -22,6 +22,113 @@
 | 8 | **CI GitHub Actions; menemukan & memperbaiki bug portabilitas Linux** | ✅ 2026-11-25 |
 | 10 | **Label ARSIP pada 13 dokumen lama; Status Dashboard diperbaiki** | ✅ 2026-11-25 |
 | 12 | Pengulangan 3 seed model utama | ⬜ belum |
+| C9 + susulan | **Subbab 2.8–2.10 dipindahkan ke naskah final; Tabel 2.1 & 2.2 ditambahkan** | ✅ 2026-11-25 |
+
+### Temuan C9 ditutup — Bab II kini 10 subbab
+
+Temuan **C9** pada audit awal ("tidak ada tabel perbandingan penelitian") ternyata
+keliru dirumuskan. Tabelnya **sudah ada** di `Laporan TA - Bab II Landasan Teori.md`,
+hanya **belum dipindahkan** ke naskah final. Diagnosis yang benar: bukan "belum
+ditulis", melainkan "belum dipindahkan".
+
+Bab II di naskah final sebelumnya 7 subbab (2.1–2.7); draf punya 10. Selisihnya
+2.8, 2.9, 2.10 — dan itu justru bagian yang menjawab "apa bedanya penelitian ini
+dengan yang sudah ada", yang biasanya ditanyakan penguji.
+
+#### Yang dipindahkan, dan mengapa tidak disalin apa adanya
+
+| Draf | Naskah final | Perubahan |
+|---|---|---|
+| 2.8 Penelitian Terkait di Indonesia (11 baris) | **2.8 Penelitian Terkait: Keluarga Pendekatan Peningkatan Resolusi Termal** | **ditulis ulang total** — lihat alasan di bawah |
+| 2.9 Posisi Penelitian (29 baris) | 2.9 Posisi Penelitian: Celah dan Kebaruan | Tabel 2.1 → **Tabel 2.2**; data disesuaikan; ditambah pernyataan keterbatasan |
+| 2.10 Kerangka Pemikiran (39 baris) | 2.10 Kerangka Pemikiran | tabel 7 tahap; rujukan ERA5 dikoreksi |
+
+**2.8 tidak bisa disalin.** §1.1(c) sudah bercerita per-penelitian (Lamongan [18],
+Jawa Timur [16], Jakarta [17], Surabaya [21], Jawa selatan [20], emisivitas [19],
+multitemporal [23], fusi sensor [15]). Menyalin draf akan menghasilkan dua bagian
+yang isinya sama dengan kata berbeda — kesan mengisi halaman. Karena itu 2.8 ditulis
+sebagai **taksonomi delapan keluarga pendekatan** (interpolasi klasik, *downscaling*
+statistik, fusi dua sensor, *hypersharpening*, SR multi-citra, SR *single-image*
+kamera, generatif/difusi, dan penelitian ini), masing-masing dengan **syarat data**
+dan **keterbatasan untuk kasus ini**. Sudut pandangnya berbeda: §1.1(c) menjawab
+"siapa mengerjakan apa", 2.8 menjawab "pendekatan mana yang layak dan mengapa".
+
+Tabel 2.1 juga memuat satu baris yang berguna untuk pembahasan: pendekatan generatif
+[14] berisiko menghasilkan detail yang tidak ada. Untuk keluaran berupa **nilai suhu**,
+piksel yang tampak tajam tetapi salah nilainya lebih berbahaya daripada piksel yang
+jujur tetap kabur — inilah alasan metrik yang dipilih adalah PSNR/SSIM/MAE, bukan
+metrik persepsi.
+
+#### Penyesuaian dataset pada 2.9
+
+| Draf (dataset lama) | Naskah final (dataset EE) |
+|---|---|
+| `Landsat 9 ST_B10` | **`Landsat 8 ST_B10`** |
+| Mask `QA_PIXEL`, ambang patch **≥80 %** | Mask **rentang fisik 250–345 K**, ambang **≥90 %** |
+| — | Ditambah paragraf yang **menyatakan terbuka** bahwa mask ini bukan yang terkuat di antara keluarga di Tabel 2.1, dan klaim "bebas awan" tidak dibuat |
+
+Butir terakhir itu penting. Draf 2.9 menyebut "masking QA_PIXEL yang eksplisit" sebagai
+bagian kebaruan — padahal dataset EE **tidak punya** band `QA_PIXEL`. Bila disalin apa
+adanya, naskah akan mengklaim sesuatu yang tidak dimilikinya, dan itu jenis kesalahan
+yang paling merugikan saat sidang. Karena itu kebaruan dirumuskan ulang sebagai
+**terapan dan metodologis** (domain band termal tunggal, split spasial, metrik bermask,
+pelaporan kasus terburuk–median–terbaik), bukan penemuan arsitektur.
+
+#### Temuan susulan: naskah mengutip keputusan yang tidak ada
+
+Saat menulis 2.10 saya menyalin rujukan draf "ERA5 dikecualikan — DEC-021" dan
+memeriksanya ke `docs/decision_log.md`. Hasilnya:
+
+> **DEC-021** = *Dataset & Program Pengambilan Data Disiapkan Minggu 1–8 November*
+
+Bukan tentang ERA5 sama sekali. Keputusan yang benar-benar mengatur ERA5 adalah
+**DEC-006**, dan statusnya masih:
+
+> `Decision: NOT IMPLEMENTED YET` · `Status: BLOCKED - awaiting supervisor decision`
+
+Jadi ada dua cacat sekaligus: naskah menunjuk nomor yang salah, **dan** keputusan yang
+dirujuk masih berstatus BLOCKED padahal praktiknya sudah berjalan (ERA5 tidak dipakai
+di exp_002/003/004). Rujukan yang salah ini muncul **3 kali** di naskah (§1.1, §2.10,
+§3.3.2) — artinya sudah ada sejak versi sebelum 2.8–2.10.
+
+Perbaikan: dibuat **DEC-028** yang mencatat keputusan sebenarnya, dengan alasan yang
+dapat dipertahankan — ERA5-Land ±0,1° (±11 km) berbanding target 30 m adalah selisih
+±370×, dan satu nilai ERA5 mencakup ±11 km sehingga praktis **konstan di dalam satu
+patch 256²** (±7,7 km); kanal semacam itu tidak membawa variasi spasial di dalam patch.
+DEC-028 juga menandai `Supersedes: DEC-006`. Ketiga rujukan di naskah diperbaiki ke
+DEC-028.
+
+Bukti yang dicantumkan di DEC-028 diverifikasi ke berkas: `configs/exp_004.yaml`
+memuat `use_era5_aux: false` dan `use_ndvi_aux: false` — bukan `in_channels: 1`
+(kunci itu tidak ada di config; saya sempat menuliskannya dan mengoreksinya setelah
+memeriksa berkasnya).
+
+#### Verifikasi
+
+| Cek | Hasil |
+|---|---|
+| Subbab Bab II | **10** (2.1–2.10) |
+| Sitasi Bab II | [1]–[23] semuanya ada di Daftar Pustaka; tidak ada entri menganggur |
+| Rujukan silang §x.y di 2.8–2.10 | 21 rujukan, **semua tujuan ada** |
+| Istilah dataset lama di 2.8–2.10 | `Landsat 9` 0 · `24.593` 0 · `60,05` 0 · `patch 96` 0 |
+| `QA_PIXEL` di Bab II | 6 kemunculan, **semuanya pernyataan bahwa band itu tidak tersedia** |
+| Tabel berlabel | 12 → **14** (Tabel 2.1, 2.2) |
+| Daftar Tabel vs badan | **14 = 14** |
+| Daftar Isi | `BAB II (2.1–2.10)` |
+| DOCX | 599 paragraf · 26 tabel · 6 gambar · 8 Heading 1 · 3,0 MB |
+| `pytest` | **321 passed** |
+
+Naskah kini **2.030 baris, 15.845 kata** — bertambah **110 baris / 1.206 kata**
+(sebelumnya 1.920 baris, 14.639 kata).
+
+#### Catatan yang belum ditindaklanjuti
+
+§2.3.5, §2.3.6, dan §2.3.7 menyebut **RCAN, SwinIR, dan SRGAN** tanpa nomor sitasi — begitu
+juga §2.3 pembuka. Padahal draf Bab II sudah memuat ketiganya sebagai [24] (RCAN, Zhang
+dkk. 2018), [25] (SwinIR, Liang dkk. 2021), dan [26] (SRGAN, Ledig dkk. 2017). Menambahkannya berarti
+Daftar Pustaka tumbuh 23 → 26 dan angka "23 rujukan" yang disebut di Status Dashboard,
+`Paper Outline`, dan `START_HERE.md` harus ikut diperbarui. **Belum dikerjakan** karena
+di luar lingkup 2.8–2.10; dicatat sebagai temuan.
 
 ### Tahap 10 — label ARSIP, dan dua temuan susulan
 
