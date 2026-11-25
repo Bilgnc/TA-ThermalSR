@@ -161,5 +161,6 @@ Masalah: dua gambar Bab III yang tercetak di naskah menggambarkan dataset LAMA.
 
 ## Lisensi
 
-Kode berlisensi **MIT** (lihat `LICENSE`). Naskah Tugas Akhir tidak termasuk dalam
-lisensi perangkat lunak tersebut.
+Kode berlisensi **MIT** (lihat `LICENSE`, teks verbatim tanpa modifikasi). Batas
+cakupannya — termasuk penegasan bahwa naskah TA, data Landsat, dan PDF pihak ketiga
+**tidak** tercakup lisensi perangkat lunak ini — ada di `NOTICE.md`.

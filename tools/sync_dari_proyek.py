@@ -90,7 +90,7 @@ EXTRA = [
     # indeks 45 skrip (dibuat 2026-11-25)
     "backend/scripts/README.md",
     # berkas kelengkapan repo (tahap 6)
-    "LICENSE", "CONTRIBUTING.md", "CITATION.cff", ".env.example",
+    "LICENSE", "NOTICE.md", "CONTRIBUTING.md", "CITATION.cff", ".env.example",
 ]
 
 # berkas milik repo publikasi ini sendiri (jangan dipangkas walau tidak ada di sumber)

@@ -19,23 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-## Cakupan lisensi
-
-**Berlaku untuk:** seluruh kode sumber di repository ini — `backend/`, `frontend/`,
-`tests/`, `configs/`, dan `scripts/`.
-
-**Tidak mencakup:**
-
-1. **Naskah Tugas Akhir** (`docs/paper/`, `Obsidian/10_Paper/`). Teks akademik
-   tetap hak cipta penulis; kutipan mengikuti kaidah sitasi ilmiah, bukan lisensi
-   perangkat lunak.
-2. **Data Landsat.** Landsat 8 Collection 2 Level-2 adalah domain publik USGS
-   (*public domain*), diakses melalui Google Earth Engine dengan Syarat Layanan
-   Google. Data tidak disertakan di repository ini.
-3. **Paper pihak ketiga** di folder `paper/` (jika ada) — hak cipta masing-masing
-   penulis dan penerbit; disimpan hanya untuk keperluan studi.
-4. **Berkas model terlatih** (`.pth`) — tidak disertakan karena ukuran, dan dapat
-   dibangun ulang dari konfigurasi yang tersedia.
