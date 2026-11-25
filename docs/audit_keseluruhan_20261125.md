@@ -26,10 +26,21 @@ Empat berkas yang sebelumnya tidak ada:
 
 | Berkas | Isi | Catatan |
 |---|---|---|
-| `LICENSE` | MIT + batas cakupan | memisahkan kode (MIT) dari naskah TA (hak cipta penulis) dan PDF pihak ketiga |
+| `LICENSE` | MIT, **teks verbatim 21 baris** | tidak disisipi apa pun agar terdeteksi mesin |
+| `NOTICE.md` | batas cakupan lisensi | memisahkan kode (MIT) dari naskah TA dan PDF pihak ketiga |
 | `CONTRIBUTING.md` | panduan verifikasi + aturan kerja | ditulis untuk dua pembaca: pembimbing dan penulis |
 | `CITATION.cff` | metadata sitasi CFF 1.2.0 | GitHub menampilkan tombol "Cite this repository" |
 | `.env.example` | 10 variabel lingkungan yang benar-benar dipakai | menegaskan bahwa **tidak ada** API key yang dibutuhkan |
+
+**Kesalahan yang saya buat lalu perbaiki sendiri:** versi pertama `LICENSE` saya
+sisipi bagian "Cakupan lisensi" di bawah teks MIT. Akibatnya GitHub mendeteksi
+lisensinya sebagai **`Other (NOASSERTION)`**, bukan MIT — teks MIT harus verbatim
+agar dikenali pemindai. Perbaikannya: `LICENSE` dikembalikan ke teks kanonik, dan
+catatan cakupan dipindah ke `NOTICE.md`. Setelah itu GitHub melaporkan
+**`MIT License (MIT)`**, dan `community/profile` mendeteksi `CONTRIBUTING.md`.
+
+Pelajaran yang berlaku umum: **jangan pernah menambahkan teks ke berkas lisensi
+standar.** Letakkan pengecualian di `NOTICE`, bukan di `LICENSE`.
 
 **Celah keamanan yang ditemukan:** `.gitignore` repo kerja **tidak memuat `.env`**.
 Bila penulis membuat `.env` berisi `GEE_PROJECT` atau kredensial lain, berkas itu akan
