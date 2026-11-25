@@ -112,7 +112,8 @@ karena berkas DOCX tidak dilacak git, sedangkan markdown-nya dilacak.
 | Sitasi menganggur / hilang | **0 / 0** |
 | `pytest` repo kerja | 321 → **329 passed** |
 | `pytest` salinan publikasi | **295 passed, 34 skipped** |
-| DOCX | 594 blok · 26 entri · 3,0 MB |
+| DOCX | 594 blok · 26 entri · 26 tabel · 6 gambar · 3,0 MB |
+| Naskah (total) | **2.043 baris · 15.942 kata** · 26 rujukan · Bab II 10 subbab · 14 tabel |
 | `tests/test_paper_citations.py` di salinan publikasi | ikut tersinkron (perlu ditambahkan ke daftar putih `sync_dari_proyek.py`) |
 
 ### Temuan C9 ditutup — Bab II kini 10 subbab
