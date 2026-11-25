@@ -20,7 +20,78 @@
 | 6 | **`LICENSE` (MIT), `CONTRIBUTING.md`, `CITATION.cff`, `.env.example`; `.env` masuk `.gitignore`** | ✅ 2026-11-25 |
 | 7 | **`requirements.txt` diperbaiki; `pytest.ini` bersih; `python_requires` 3.10; tes penjaga paritas** | ✅ 2026-11-25 |
 | 8 | **CI GitHub Actions; menemukan & memperbaiki bug portabilitas Linux** | ✅ 2026-11-25 |
-| 10, 12 | Label ARSIP naskah lama, 3 seed | ⬜ belum |
+| 10 | **Label ARSIP pada 13 dokumen lama; Status Dashboard diperbaiki** | ✅ 2026-11-25 |
+| 12 | Pengulangan 3 seed model utama | ⬜ belum |
+
+### Tahap 10 — label ARSIP, dan dua temuan susulan
+
+Tujuannya mencegah salah buka: dokumen lama memuat PSNR **60,046 dB** (Landsat 9,
+24.593 patch validasi) yang tidak sama dengan angka yang dilaporkan sekarang
+(**55,579 dB**, dataset EE, 904 patch uji). Berkas **tidak dihapus** — hanya ditandai
+dengan callout di bawah judul, dan field `status:` di frontmatter diubah.
+
+| Dokumen | Label |
+|---|---|
+| `Laporan TA - Bab I Pendahuluan` | ARSIP — dataset lama |
+| `Laporan TA - Bab III Metodologi` | ARSIP — dataset lama |
+| `Laporan TA - Bab IV Hasil dan Pembahasan` | ARSIP — dataset lama |
+| `Laporan TA - Bab V Kesimpulan` | ARSIP — dataset lama |
+| `Laporan TA - Bab I-IV` | ARSIP — dataset lama |
+| `Laporan TA - Bab I-V` | ARSIP — dataset lama |
+| `Laporan Program - Arsitektur & Pipeline` | ARSIP — dataset lama |
+| `Laporan Progres - 2026-10-26` | ARSIP — rencana/dataset lama |
+| `Paper Outline` | ARSIP — rencana/dataset lama |
+| `06_Experiments/Report_TA_Skripsi` | ARSIP — draf 2026-10-03 |
+| `08_Experiments/Perbandingan Model Bab IV` | ARSIP — protokol subsampling 26.256 patch |
+| `09_Results/Hasil Dataset Bicubic 2026-10-29` | ARSIP — protokol DN-only |
+| `09_Results/Protokol Lama vs Baru` | catatan sejarah protokol (bukan ARSIP) |
+| `10_Paper/Audit Eksternal fable5` | catatan: mengaudit dokumen yang kini ARSIP |
+| `Laporan TA - Bab II Landasan Teori` | **DRAF SUMBER** — lihat temuan (b) |
+
+Dokumen yang **tidak** diberi label karena memang berlaku: `Laporan TA - LENGKAP
+(Dataset EE)`, `Revisi Bab III (Dataset EE)`, `Bab IV (Dataset EE)`, `ANGKA RESMI`,
+`Results Log`, dan audit 2026-11-25 ini.
+
+#### (a) Status Dashboard masih menyatakan angka lama sebagai status SEKARANG
+
+`Obsidian/00_Index/Status Dashboard.md` — halaman pertama yang dibuka di vault —
+masih menulis:
+
+> \| 5 \| Evaluation \| 🟢 **Dataset QA_PIXEL (2026-10-31):** PSNR **60,05 dB** vs bicubic 58,21 …
+
+Ini lebih berbahaya daripada dokumen arsip mana pun, karena dashboard dibaca lebih dulu.
+Enam baris diperbaiki (data foundation, model, evaluation, GUI, paper, reproducibility)
+dan satu catatan ditambahkan di atas tabel: angka berlaku sejak 2026-11-20, dataset EE,
+exp_004.
+
+#### (b) Bab II berdiri sendiri memuat 3 subbab yang BELUM ada di naskah final
+
+Saat memeriksa `Laporan TA - Bab II Landasan Teori.md` sebelum melabelinya, ternyata
+dokumen itu **tidak** memakai angka dataset lama — tetapi ia punya **10 subbab**
+sementara Bab II di naskah final baru **7**:
+
+| Subbab | Ada di draf | Ada di LENGKAP |
+|---|:---:|:---:|
+| 2.1–2.7 | ✅ | ✅ |
+| **2.8 Penelitian Terkait di Indonesia** | ✅ | ❌ |
+| **2.9 Posisi Penelitian: Celah dan Kebaruan** (+ **Tabel 2.1** perbandingan penelitian) | ✅ | ❌ |
+| **2.10 Kerangka Pemikiran** | ✅ | ❌ |
+
+Ini juga menjelaskan temuan **C9** pada audit awal ("tidak ada tabel perbandingan
+penelitian"): tabel itu **sudah ada** di draf, hanya belum dipindahkan.
+
+Draf diberi label **DRAF SUMBER** (bukan ARSIP, karena isinya masih berguna) dengan
+catatan bahwa bila berbeda, versi LENGKAP yang berlaku. Ketiga subbab perlu dipindahkan
+setelah disesuaikan — draf masih menyebut **Landsat 9** (3×) dan **QA_PIXEL** (4×).
+**Belum dikerjakan**; menunggu keputusan penulis karena ini penulisan isi, bukan
+pembersihan.
+
+#### Verifikasi
+
+Pemindaian ulang seluruh vault: dari 14 dokumen yang memuat angka dataset lama,
+**9 berlabel ARSIP**, **5 memuatnya hanya sebagai konteks/arsip** (termasuk naskah EE
+yang menyebut 29.956 sebagai pembanding), dan **1 adalah audit terkini** yang memang
+mengutipnya sebagai temuan. Tidak ada dokumen tanpa penjelasan.
 
 ### Tahap 8 — CI, dan bug yang ditemukannya
 
