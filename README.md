@@ -237,6 +237,9 @@ python backend/scripts/gambar_bab4_ee.py     # → gambar Bab IV
 pytest -q
 ```
 
+CI menjalankan seluruh suite pada setiap push ke `main` (`.github/workflows/ci.yml`,
+ubuntu-latest, Python 3.12): <https://github.com/Bilgnc/TA-ThermalSR/actions/workflows/ci.yml>
+
 Hasil yang diharapkan pada salinan bersih (tanpa dataset, checkpoint, dan vault):
 **295 passed, 26 skipped, 0 failed** (total 321). Tes yang memerlukan artefak di-`.gitignore`
 (dataset mentah, checkpoint, `demo_bundle/`, vault Obsidian) otomatis **skip**, bukan
