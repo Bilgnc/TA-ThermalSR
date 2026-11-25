@@ -92,6 +92,8 @@ EXTRA = [
     "backend/scripts/README.md",
     # berkas kelengkapan repo (tahap 6)
     "LICENSE", "NOTICE.md", "CONTRIBUTING.md", "CITATION.cff", ".env.example",
+    # CI (tahap 8)
+    ".github/workflows/ci.yml",
 ]
 
 # berkas milik repo publikasi ini sendiri (jangan dipangkas walau tidak ada di sumber)
