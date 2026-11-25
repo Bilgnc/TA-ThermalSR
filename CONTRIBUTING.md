@@ -71,7 +71,7 @@ Beberapa hal sudah diverifikasi otomatis dan tidak perlu dihitung manual:
 - **Angka Bab IV** — 21 nilai dicocokkan otomatis ke `analisis_bab4.json`.
 - **Gambar Bab III** — teksnya dibaca dari config & checkpoint, dijaga
   `tests/test_figure_text_parity.py`.
-- **328 unit test** — dijalankan pada setiap perubahan (lihat §2.4).
+- **329 unit test** — dijalankan pada setiap perubahan (lihat §2.4).
 
 ### 1.5 Yang perlu diketahui sebelum menilai hasil
 
@@ -120,8 +120,8 @@ label `_ARSIP_`.
 ### 2.4 Sebelum commit
 
 ```bash
-pytest -q                      # harus 328 passed pada mesin lengkap
-                               # 283 passed, 26 skipped pada salinan bersih
+pytest -q                      # harus 329 passed pada mesin lengkap
+                               # 295 passed, 34 skipped pada salinan bersih
 python backend/scripts/make_architecture_diagram.py   # regenerasi Gambar 3.1
 python backend/scripts/make_pipeline_diagram.py \
     --gambar-naskah Obsidian/10_Paper/gambar/gambar_3_2_pipeline.png

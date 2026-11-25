@@ -156,6 +156,31 @@ def test_rujukan_silang_bagian_bertujuan_ada():
 
 
 @skip_tanpa_naskah
+def test_entri_daftar_pustaka_dipisah_baris_kosong():
+    """Entri [n] harus dipisah baris kosong.
+
+    Markdown menggabungkan baris berurutan menjadi satu paragraf, sehingga dua
+    entri tanpa baris kosong akan menyatu saat diekspor ke DOCX — [25] dan [26]
+    sempat tertelan ke dalam paragraf [24] dan hilang dari daftar cetak. Tes ini
+    menjaga penyebabnya, bukan gejalanya di DOCX.
+    """
+    t = _baca()
+    blok = _daftar_pustaka(t)
+    baris = blok.split("\n")
+    nomor = [(i, int(m.group(1))) for i, b in enumerate(baris)
+             if (m := re.match(r"^\[(\d+)\]", b))]
+    assert len(nomor) >= 20, f"entri terbaca hanya {len(nomor)}"
+
+    menempel = []
+    for (i1, n1), (i2, n2) in zip(nomor, nomor[1:]):
+        # baris antara kedua entri harus memuat setidaknya satu baris kosong
+        antara = baris[i1 + 1:i2]
+        if not any(b.strip() == "" for b in antara):
+            menempel.append(f"[{n1}]–[{n2}]")
+    assert not menempel, f"entri tanpa baris kosong (akan menyatu di DOCX): {menempel}"
+
+
+@skip_tanpa_naskah
 def test_keputusan_dec_yang_dirujuk_ada_di_decision_log():
     """Naskah mengutip `DEC-nnn`; nomor itu harus ada di `docs/decision_log.md`.
 

@@ -68,7 +68,7 @@ dipindah ke akhir daftar (sempat terselip di antara [23] dan [24]).
 #### Penjaga baru: `tests/test_paper_citations.py`
 
 Kesalahan ini tidak terlihat saat membaca dan tidak tertangkap tes gambar, jadi
-dibuat 7 tes:
+dibuat 8 tes:
 
 1. setiap `[n]` yang disitasi ada di Daftar Pustaka
 2. setiap entri Daftar Pustaka benar-benar disitasi (menangkap bagian yang hilang)
@@ -77,6 +77,7 @@ dibuat 7 tes:
 5. setiap DOI berformat benar dan berada di dalam backtick
 6. setiap rujukan silang `§x.y` bertujuan ada
 7. setiap `DEC-nnn` yang dirujuk ada di `docs/decision_log.md`
+8. entri Daftar Pustaka dipisah baris kosong (lihat temuan di bawah)
 
 **Tes nomor 4 sempat salah dan itu terbukti.** Versi pertamanya mencari
 `RCAN ... [24]` di seluruh dokumen, sehingga saat bug lama disimulasikan (nomor
@@ -90,6 +91,18 @@ Dua penyesuaian cakupan, keduanya dengan alasan: pemindaian dimulai dari **Bab I
 "mengungguli EDSR, VDSR, dan ESPCN" — yang memang tidak perlu sitasi di tempat),
 dan tes 5 membaca DOI hanya di blok Daftar Pustaka.
 
+#### Temuan susulan: [25] dan [26] hilang dari DOCX
+
+Ekspor DOCX pertama setelah sitasi ditambahkan hanya memuat **24 entri**, bukan 26.
+Penyebabnya bukan penulisan sitasi, melainkan format: entri [24], [25], dan [26]
+saya tulis berurutan tanpa baris kosong, sementara [1]–[23] dipisah baris kosong.
+Markdown menggabungkan baris berurutan menjadi satu paragraf, sehingga [25] dan [26]
+tertelan ke dalam paragraf [24] dan tidak muncul sebagai entri tersendiri.
+
+Diperbaiki dengan menyisipkan baris kosong antar-entri; DOCX kembali memuat 26 entri.
+Tes nomor 8 di atas menjaga **penyebabnya** (baris kosong), bukan gejalanya di DOCX —
+karena berkas DOCX tidak dilacak git, sedangkan markdown-nya dilacak.
+
 #### Verifikasi
 
 | Cek | Hasil |
@@ -97,9 +110,9 @@ dan tes 5 membaca DOI hanya di blok Daftar Pustaka.
 | DOI resolve ke Crossref | **25/25** |
 | Entri Daftar Pustaka | 23 → **26** |
 | Sitasi menganggur / hilang | **0 / 0** |
-| `pytest` repo kerja | 321 → **328 passed** |
-| `pytest` salinan publikasi | **295 passed, 33 skipped** |
-| DOCX | 592 blok · 3,0 MB |
+| `pytest` repo kerja | 321 → **329 passed** |
+| `pytest` salinan publikasi | **295 passed, 34 skipped** |
+| DOCX | 594 blok · 26 entri · 3,0 MB |
 | `tests/test_paper_citations.py` di salinan publikasi | ikut tersinkron (perlu ditambahkan ke daftar putih `sync_dari_proyek.py`) |
 
 ### Temuan C9 ditutup — Bab II kini 10 subbab

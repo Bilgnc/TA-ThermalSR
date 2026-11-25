@@ -58,7 +58,7 @@ dan [`results/exp_004/eval_test.json`](results/exp_004/eval_test.json).
 │   │   └── inference/     # Inferencer
 │   └── scripts/           # 45 skrip — indeks: backend/scripts/README.md
 ├── configs/               # 7 aktif: exp_001…004 + cmp_ee4c_{edsr,espcn,vdsr}
-├── tests/                 # 33 berkas unit test, 328 tes
+├── tests/                 # 33 berkas unit test, 329 tes
 ├── frontend/              # Purwarupa Streamlit
 ├── docs/
 │   ├── paper/             # Naskah TA lengkap (Bab I–V)
@@ -241,14 +241,14 @@ CI menjalankan seluruh suite pada setiap push ke `main` (`.github/workflows/ci.y
 ubuntu-latest, Python 3.12): <https://github.com/Bilgnc/TA-ThermalSR/actions/workflows/ci.yml>
 
 Hasil yang diharapkan pada salinan bersih (tanpa dataset, checkpoint, dan vault):
-**295 passed, 33 skipped, 0 failed** (total 328). Tes yang memerlukan artefak di-`.gitignore`
+**295 passed, 34 skipped, 0 failed** (total 329). Tes yang memerlukan artefak di-`.gitignore`
 (dataset mentah, checkpoint, `demo_bundle/`, vault Obsidian) otomatis **skip**, bukan
 gagal — jadi bila muncul kegagalan, itu benar-benar masalah kode, bukan artefak yang
 hilang.
 
-Pada mesin yang lengkap (punya dataset dan checkpoint) hasilnya **328 passed**.
+Pada mesin yang lengkap (punya dataset dan checkpoint) hasilnya **329 passed**.
 
-CI (Linux, CPU) menghasilkan **294 passed, 34 skipped**; selisih satu tes adalah uji CUDA
+CI (Linux, CPU) menghasilkan **294 passed, 35 skipped**; selisih satu tes adalah uji CUDA
 yang berjalan di mesin ber-GPU.
 
 ---

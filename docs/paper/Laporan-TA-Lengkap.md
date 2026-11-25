@@ -1977,9 +1977,11 @@ Indonesia, 5(2). DOI: `10.12962/jpji.v5i2.10101`.
 [24] Zhang, Y., Li, K., Li, K., Wang, L., Zhong, B., & Fu, Y. (2018). *Image
 Super-Resolution Using Very Deep Residual Channel Attention Networks*. ECCV 2018,
 Lecture Notes in Computer Science. DOI: `10.1007/978-3-030-01234-2_18`.
+
 [25] Liang, J., Cao, J., Sun, G., Zhang, K., Van Gool, L., & Timofte, R. (2021).
 *SwinIR: Image Restoration Using Swin Transformer*. ICCVW 2021. DOI:
 `10.1109/iccvw54120.2021.00210`.
+
 [26] Ledig, C., Theis, L., Huszár, F., Caballero, J., Cunningham, A., Acosta, A.,
 dkk. (2017). *Photo-Realistic Single Image Super-Resolution Using a Generative
 Adversarial Network*. CVPR 2017. DOI: `10.1109/cvpr.2017.19`.
