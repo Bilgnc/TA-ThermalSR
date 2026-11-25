@@ -49,6 +49,12 @@ JSON: `results/exp_002/eval_test.json` (utama), `eval_cmp50_edsr.json`, `eval_cm
 
 ## Reproduksi
 
+> **Catatan (2026-11-25):** perintah di bawah adalah catatan historis percobaan
+> 50 epoch. Config probe-nya (`cmp_ee50_*.yaml`) sudah dipindah ke
+> `configs/_arsip/`. Konfigurasi pembanding yang angkanya dilaporkan di Bab IV
+> adalah **`configs/cmp_ee4c_*.yaml`** (lr 1×10⁻⁴ + grad-clip 1,0) — lihat
+> `docs/hasil_exp_004_20261118.md`.
+
 ```bash
 # training (contoh EDSR; ulangi untuk espcn/vdsr)
 .venv/Scripts/python.exe backend/scripts/train_comparison_models.py \
@@ -56,7 +62,7 @@ JSON: `results/exp_002/eval_test.json` (utama), `eval_cmp50_edsr.json`, `eval_cm
   --data-dir dataset/processed/ee_patches_256 \
   --epochs 50 --batch-size 8 \
   --out-dir outputs/checkpoints/cmp_ee50_edsr \
-  --config-out configs/cmp_ee50_edsr.yaml
+  --config-out configs/_arsip/cmp_ee50_edsr.yaml
 
 # evaluasi (4 metode: nearest, bilinear, bicubic, model)
 .venv/Scripts/python.exe backend/scripts/evaluate_ee_patches.py \

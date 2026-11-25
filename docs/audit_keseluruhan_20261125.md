@@ -15,7 +15,38 @@
 | 3 | Bersihkan sampah root (`'`, `Untitled*`, `Welcome to Engram.md`, log graphify, `.qodo/`) | ✅ 2026-11-25 |
 | 4 | GUI resmi = `app_hasil_ee.py` (exp_004); `app.py` ditandai LEGACY | ✅ 2026-11-25 |
 | 9b | **Regenerasi Gambar 3.1 dan 3.2 agar sesuai pipeline dataset EE** | ✅ 2026-11-25 |
-| 5–8, 10–12 | Hapus skrip mati, LICENSE, CI, dll. | ⬜ belum |
+| 5 | **Arsipkan 36 skrip mati + 12 config duplikat; tulis indeks 45 skrip** | ✅ 2026-11-25 |
+| 11 | `backend/scripts/README.md` (indeks lengkap) + README repo kerja ditulis ulang | ✅ 2026-11-25 |
+| 6–8, 10, 12 | LICENSE, `.env.example`, CI, label ARSIP naskah lama, 3 seed | ⬜ belum |
+
+### Tahap 5 — hasil pembersihan
+
+Pemindaian awal audit (30 skrip mati) **terlalu longgar**: ia menghitung dokumen audit
+sendiri sebagai "rujukan", dan tidak mendeteksi pemakaian bergaya `from inference import`.
+Pemindaian ulang yang mengecualikan dokumen audit dan memeriksa pola import memberi
+angka sebenarnya:
+
+| Kategori | Jumlah | Tindakan |
+|---|---:|---|
+| Tidak dirujuk sama sekali | 28 | diarsipkan |
+| Hanya dirujuk dokumen dataset lama | 8 | diarsipkan |
+| **`inference.py`** | 1 | **dipertahankan** — dipakai `tests/test_inference.py` (15 tes) |
+| Skrip tersisa | **45** | didokumentasikan di `backend/scripts/README.md` |
+
+`backend/scripts/`: **81 → 45 skrip**. `configs/`: **19 → 7 aktif** + `_arsip/` berisi 12.
+
+Config yang diarsipkan menyertakan resep yang **gagal** (`cmp_ee4_edsr.yaml`, divergen
+pada PSNR 18,7 dB) — sengaja disimpan dengan README karena `cmp_ee4_edsr.yaml` dan
+`cmp_ee4c_edsr.yaml` berbeda satu huruf tetapi hasilnya terpaut 35 dB.
+
+Semua berkas **dipindah, bukan dihapus**: skrip ke
+`G:/TA/_arsip_media/skrip_mati_20261125/` (dengan README alasan per berkas), config ke
+`configs/_arsip/` (dengan README tabel). Hasil lama tetap dapat direproduksi.
+
+**README repo kerja ditulis ulang.** Versi lamanya menyebut "Data: ERA5 + Landsat",
+"235 test lulus", `debug_*.py` (sudah tidak ada), `app.py` sebagai GUI utama, dan
+cloud masking QA_PIXEL sebagai protokol — semuanya bertentangan dengan keadaan
+sekarang. Versi baru memuat angka resmi, protokol aktual, dan tautan ke dokumen kanonik.
 
 ### Temuan baru saat tahap 9b
 

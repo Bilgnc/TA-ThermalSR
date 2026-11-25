@@ -56,9 +56,9 @@ dan [`results/exp_004/eval_test.json`](results/exp_004/eval_test.json).
 │   │   ├── training/      # Trainer, masked loss, optimizer
 │   │   ├── evaluation/    # PSNR, SSIM, MAE, RMSE, R² (mask-aware)
 │   │   └── inference/     # Inferencer
-│   └── scripts/           # Pipeline: QA dataset, praproses, training, evaluasi, analisis
-├── configs/               # exp_002, exp_003, exp_004, cmp_ee4c_* (pembanding)
-├── tests/                 # 29 berkas unit test (pytest)
+│   └── scripts/           # 45 skrip — indeks: backend/scripts/README.md
+├── configs/               # 7 aktif: exp_001…004 + cmp_ee4c_{edsr,espcn,vdsr}
+├── tests/                 # 29 berkas unit test, 318 tes
 ├── frontend/              # Purwarupa Streamlit
 ├── docs/
 │   ├── paper/             # Naskah TA lengkap (Bab I–V)

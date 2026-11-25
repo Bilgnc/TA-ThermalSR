@@ -87,7 +87,16 @@ EXTRA = [
     "docs/_ARSIP_ANGKA_RESMI_20261029.md",
     # uji penjaga teks gambar (dibuat 2026-11-25)
     "tests/test_figure_text_parity.py",
+    # indeks 45 skrip (dibuat 2026-11-25)
+    "backend/scripts/README.md",
 ]
+
+# berkas milik repo publikasi ini sendiri (jangan dipangkas walau tidak ada di sumber)
+PROTECTED = {
+    "tools/sync_dari_proyek.py",
+    "backend/scripts/README.md",
+    "configs/_arsip/README.md",
+}
 
 RESULTS = [
     "results/exp_004/analisis_bab4.json",
@@ -148,6 +157,9 @@ def wanted(rel: str, src: Path) -> bool:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", default=r"G:/TA/Anthel", help="folder proyek kerja")
+    ap.add_argument("--prune", action="store_true",
+                    help="hapus berkas di repo ini yang sudah tidak ada di proyek kerja "
+                         "(hanya untuk backend/scripts, configs, tests, docs)")
     args = ap.parse_args()
     src = Path(args.source)
     if not (src / ".git").exists():
@@ -178,7 +190,36 @@ def main() -> int:
         shutil.copy2(sp, dp)
         copied += 1
 
+    dihapus = 0
+    if args.prune:
+        # Folder yang isinya mengikuti proyek kerja sepenuhnya. Hasil sinkron
+        # tidak boleh menyimpan berkas yang sudah diarsipkan di sumber.
+        for sub in ("backend/scripts", "configs", "tests"):
+            d = REPO / sub
+            if not d.is_dir():
+                continue
+            for f in sorted(d.rglob("*")):
+                if not f.is_file():
+                    continue
+                rel = f.relative_to(REPO).as_posix()
+                if rel in PROTECTED:
+                    continue
+                if (src / rel).is_file():
+                    continue
+                f.unlink()
+                dihapus += 1
+        for f in sorted((REPO / "docs").glob("*.md")):
+            rel = f.relative_to(REPO).as_posix()
+            if rel in PROTECTED or (src / rel).is_file():
+                continue
+            if rel.split("/")[-1] in {Path(p).name for p in EXTRA}:
+                continue
+            f.unlink()
+            dihapus += 1
+
     print(f"{copied} berkas disinkronkan dari {src}")
+    if args.prune:
+        print(f"{dihapus} berkas dihapus dari repo (tidak ada lagi di sumber)")
     print("selanjutnya: git add -A && git commit -m '...' && git push")
     return 0
 
