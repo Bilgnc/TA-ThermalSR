@@ -22,6 +22,53 @@
 | 8 | **CI GitHub Actions; menemukan & memperbaiki bug portabilitas Linux** | ✅ 2026-11-25 |
 | 10 | **Label ARSIP pada 13 dokumen lama; Status Dashboard diperbaiki** | ✅ 2026-11-25 |
 | 12 | **Pengulangan 3 seed: 55,583 ± 0,006 dB; keunggulan terbukti stabil** | ✅ 2026-11-26 |
+| C3, C5, C6, C8, C10 | **Angka resmi ter-versi; indeks 28 keputusan; tabel CSV; Daftar Isi bertingkat; nilai p di abstrak** | ✅ 2026-11-26 |
+| A16–A21, B9, B13 | **`.gitattributes`, checkpoint ditata, alat vault dipindah, `reproduce.sh`, `CHANGELOG.md`** | ✅ 2026-11-26 |
+
+### Penutupan temuan kecil (2026-11-26)
+
+Temuan RENDAH/SEDANG yang tersisa ditutup sekaligus. Yang **tidak** dikerjakan tetap
+empat hal dan sengaja dibiarkan: tangkapan layar Gambar 4.4 (perlu GUI berjalan di
+layar), ekspor PDF (nomor halaman baru ada setelahnya), nama pembimbing (menunggu
+data dari penulis), dan `demo_bundle/` di `verify_after_agent.sh` (menunggu keputusan).
+
+| Temuan | Tindakan |
+|---|---|
+| **A16** `.gitattributes` 1 baris | Ditulis ulang: normalisasi LF, `*.bat` tetap CRLF, penanda biner untuk `.npz/.npy/.pth/.png/.pdf/.docx/.tif/...`. Repository kerja dinormalisasi sekali (`git add --renormalize`), sehingga peringatan CRLF berhenti. Repo kerja tanpa remote, jadi commit normalisasi tidak terlihat pembimbing. |
+| **A17** 30 skrip tanpa rujukan | Sudah ditutup tahap 5 (36 skrip diarsipkan, indeks 47 skrip). |
+| **A18** 28 direktori checkpoint | 10 direktori percobaan gagal dipindah ke `outputs/checkpoints/_arsip_20261126/`; ditulis `outputs/checkpoints/README.md` yang memetakan **mana yang resmi** dan menjelaskan bahwa `best_model.pth` di root adalah model lama exp_001 (dipakai `frontend/app.py` LEGACY). |
+| **A19** 2 alat Obsidian di `scripts/` | Dipindah ke `tools/`; rujukan di `Obsidian/00_Index/Peta Kode (Graphify).md` diperbarui. `scripts/` kini hanya berisi skrip pipeline dan pemeriksaan repo. |
+| **A20** `start_hasil.bat` menyebut exp_002/exp_003 | Komentar kepala diperbaiki: model resmi exp_004, exp_002/003 hanya untuk pembahasan ukuran patch. |
+| **A21** dokumen permohonan re-export | Sudah berlabel "DOKUMEN HISTORIS" pada tahap 10. |
+| **B9** tidak ada skrip reproduksi sekali jalan | `scripts/reproduce.sh`: praproses → latih → evaluasi → analisis → CSV → **pemeriksaan angka**, dengan mode `--dari-evaluasi` dan `--cek`. Diuji sungguhan: `--dari-evaluasi` menghasilkan 55,579 / 54,067 / +1,513 dan menyatakan **COCOK**. |
+| **B13** tidak ada CHANGELOG | `CHANGELOG.md` mencatat perubahan angka (60,046 → 55,579 dB) beserta sebabnya, per tanggal kerja. |
+| **C3** angka resmi tidak ter-versi | `.gitignore` diubah: `results/*` diabaikan **kecuali** `results/exp_004/*.json|*.npz|*.csv`. Kini `analisis_bab4.json` punya riwayat git, sementara gambar dan dokumen tetap di luar. |
+| **C5** 28 keputusan tanpa indeks | Tabel indeks di kepala `docs/decision_log.md`, dibangun dari isi. **Temuan susulan:** DEC-013 ternyata berada setelah DEC-016 (salah urutan) — dipindah. Dijaga 4 tes. |
+| **C6** tidak ada tabel mesin-terbaca | `backend/scripts/ekspor_tabel_csv.py` → `tabel_4_1`…`tabel_4_5.csv`. Dijaga `tests/test_tabel_csv.py` (8 tes) yang membandingkan setiap sel dengan JSON — karena CSV yang tidak diregenerasi lebih berbahaya daripada tidak ada CSV. |
+| **C8** Daftar Isi satu paragraf | Daftar Isi bertingkat: 10 bagian awal, 44 subbab level-2, 44 level-3, dibangun dari heading. Kolom Halaman tetap `…` karena nomor halaman baru ada setelah ekspor PDF (pekerjaan terpisah). |
+| **C10** abstrak tanpa nilai p | Abstrak ID dan EN menyebut `p = 1,5×10⁻¹⁴⁹` dan hasil tiga seed (55,583 ± 0,006 dB). |
+
+#### Temuan baru saat mengerjakan penutupan ini
+
+1. **DEC-013 salah urutan** — tidak terlihat saat membaca, tertangkap tes indeks.
+2. **`--seed` penjaga butuh urutan pemeriksaan** (sudah dicatat pada tahap 12).
+3. **`git add --renormalize` gagal** karena satu berkas terhapus masih tercatat di indeks
+   (`backend/scripts/_vdsr_recipe_test.py`, diarsipkan tahap 5). Perlu `git add -A` lebih dulu.
+4. **CSV tidak ikut tersinkron** ke repo publikasi karena daftar putih `sync_dari_proyek.py`
+   memuat JSON/NPZ tetapi belum CSV — tes `test_tabel_csv` di sana gagal 8 kali sampai
+   CSV ditambahkan ke daftar. Persis fungsi tes: menangkap artefak yang tertinggal.
+
+#### Verifikasi
+
+| Cek | Hasil |
+|---|---|
+| `pytest` repo kerja | 336 → **348 passed** |
+| `pytest` salinan publikasi | **313 passed, 35 skipped** |
+| `scripts/reproduce.sh --dari-evaluasi` | 55,579 / 54,067 / **+1,513** · COCOK |
+| `verify_after_agent.sh` | **OK** |
+| `docs/decision_log.md` | 28 keputusan, urut, semua beralasan |
+| CSV vs JSON | 5 berkas, semua sel cocok |
+| DOCX | 626 blok · 27 tabel · 6 gambar · 3,0 MB |
 
 ### Tahap 12 — pengulangan tiga seed
 

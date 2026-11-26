@@ -1,7 +1,10 @@
 @echo off
 REM =====================================================================
-REM  GUI hasil eksperimen dataset EE (exp_002 / exp_003)
+REM  GUI hasil eksperimen dataset EE (model resmi: exp_004)
 REM  Hanya membaca dataset + checkpoint yang sudah ada.
+REM  Model resmi = outputs\checkpoints\exp_004\best_model.pth (epoch 19,
+REM  PSNR 55,579 dB). exp_002/exp_003 hanya dipakai untuk pembahasan
+REM  ukuran patch, bukan angka utama.
 REM =====================================================================
 cd /d "%~dp0"
 

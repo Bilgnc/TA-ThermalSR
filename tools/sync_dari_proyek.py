@@ -81,6 +81,7 @@ EXTRA = [
     "docs/hasil_exp_004_20261118.md",
     "docs/hasil_multi_seed_20261126.md",
     "backend/scripts/analisis_multi_seed.py",
+    "backend/scripts/ekspor_tabel_csv.py",
     "docs/perbandingan_arsitektur_EE_20261118.md",
     "docs/decision_log.md",
     "docs/audit_keseluruhan_20261125.md",
@@ -96,12 +97,21 @@ EXTRA = [
     # penjaga multi-seed (tahap 12)
     "tests/test_multi_seed_guard.py",
     "tests/test_multi_seed_report.py",
-    # indeks 45 skrip (dibuat 2026-11-25)
+    # penjaga tabel CSV + indeks decision log (2026-11-26)
+    "tests/test_tabel_csv.py",
+    "tests/test_decision_log_index.py",
+    # indeks 47 skrip (dibuat 2026-11-25)
     "backend/scripts/README.md",
     # berkas kelengkapan repo (tahap 6)
     "LICENSE", "NOTICE.md", "CONTRIBUTING.md", "CITATION.cff", ".env.example",
     # CI (tahap 8)
     ".github/workflows/ci.yml",
+    # reproduksi sekali jalan + catatan perubahan + alat vault (2026-11-26)
+    "scripts/reproduce.sh",
+    "CHANGELOG.md",
+    ".gitattributes",
+    "tools/graphify_tidy_view.py",
+    "tools/obsidian_graph_tidy.py",
 ]
 
 # berkas milik repo publikasi ini sendiri (jangan dipangkas walau tidak ada di sumber)
@@ -127,6 +137,12 @@ RESULTS = [
     "results/exp_004/per_patch_s42.npz",
     "results/exp_004/per_patch_s43.npz",
     "results/exp_004/per_patch_s44.npz",
+    # tabel Bab IV dalam bentuk mesin-terbaca (audit C6)
+    "results/exp_004/tabel_4_1_biaya.csv",
+    "results/exp_004/tabel_4_2_perbandingan.csv",
+    "results/exp_004/tabel_4_3_wilcoxon.csv",
+    "results/exp_004/tabel_4_4_tekstur.csv",
+    "results/exp_004/tabel_4_5_per_tanggal.csv",
     "results/exp_002/eval_test.json",
     "results/exp_003/eval_test.json",
 ]

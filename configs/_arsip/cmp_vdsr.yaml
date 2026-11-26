@@ -1,0 +1,80 @@
+experiment:
+  id: cmp_vdsr
+  name: perbandingan_vdsr
+  description: 'Baseline deep learning untuk super-resolution citra termal Pulau Jawa.
+    Residual CNN dengan ERA5 sebagai auxiliary input. Target: reduced-resolution faktor
+    4x (DEC-003, DEC-007, DEC-011).'
+seed: 42
+data:
+  landsat_dir: dataset/raw/landsat_java
+  era5_dir: dataset/raw/era5_java
+  metadata_dir: dataset/metadata
+  train_years:
+  - 2023
+  val_years:
+  - 2024
+  test_years:
+  - 2024
+  upscale_factor: 4
+  patch_size_hr: 96
+  patch_size_lr: 24
+  normalize: true
+  temp_min: -10.0
+  temp_max: 100.0
+cloud_mask:
+  enabled: true
+  source: qa_pixel
+  mask_fill: true
+  mask_dilated_cloud: true
+  mask_cirrus: true
+  mask_cloud: true
+  mask_cloud_shadow: true
+  mask_snow: false
+  mask_radsat_saturation: true
+  minimum_valid_fraction_per_patch: 0.8
+  temporal_composite:
+    enabled: false
+    method: median
+    status: PENDING_SUPERVISOR_APPROVAL
+model:
+  name: vdsr
+  num_residual_blocks: 8
+  channels: 64
+  upscale_factor: 4
+  use_era5_aux: false
+training:
+  batch_size: 4
+  learning_rate: 0.0001
+  epochs: 1
+  loss: mse
+  optimizer: adam
+  weight_decay: 0.0
+  scheduler: reduce_on_plateau
+  scheduler_factor: 0.5
+  scheduler_patience: 5
+  early_stopping_patience: 10
+  early_stopping_min_delta: 0.0001
+  checkpoint_dir: outputs/smoke_vdsr_mse
+  save_best_model: true
+  save_last_model: true
+  log_dir: outputs/logs
+  obsidian_log: false
+  obsidian_log_dir: Obsidian/06_Experiments
+evaluation:
+  metrics:
+  - mae
+  - rmse
+  - psnr
+  - ssim
+  - r2
+  baseline_methods:
+  - nearest
+  - bilinear
+  - bicubic
+  results_dir: results
+paths:
+  output_dir: outputs
+  results_dir: results
+  checkpoints_dir: outputs/checkpoints
+  logs_dir: outputs/logs
+  experiment_registry: dataset/metadata/experiment_registry.json

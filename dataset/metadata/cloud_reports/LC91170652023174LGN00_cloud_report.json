@@ -1,0 +1,59 @@
+{
+  "scene_id": "LC91170652023174LGN00",
+  "scene_file": "LC91170652023174LGN00_ST_B10.tif",
+  "date": "2023-06-23",
+  "split": "train",
+  "scale_m": 30,
+  "aoi": "Pulau Jawa (105.0\u2013115.0 lon, -9.0\u2013-5.4 lat)",
+  "qa_rules": {
+    "enabled": true,
+    "source": "qa_pixel",
+    "mask_fill": true,
+    "mask_dilated_cloud": true,
+    "mask_cirrus": true,
+    "mask_cloud": true,
+    "mask_cloud_shadow": true,
+    "mask_snow": false,
+    "mask_radsat_saturation": true,
+    "mask_radsat_tir1": null,
+    "mask_radsat_terrain": null,
+    "mask_radsat_dropped": null,
+    "mask_dn_invalid": true,
+    "minimum_valid_fraction_per_patch": 0.8,
+    "temporal_composite_enabled": false,
+    "temporal_composite_method": "median",
+    "temporal_composite_status": "PENDING_SUPERVISOR_APPROVAL",
+    "active_bits": [
+      "fill",
+      "dilated_cloud",
+      "cirrus",
+      "cloud",
+      "cloud_shadow"
+    ],
+    "qa_bitmask": 31
+  },
+  "qa_available": true,
+  "mask_source": "qa_pixel",
+  "valid_fraction_scene": 0.05799,
+  "flag_counts": {
+    "dn_invalid": 470827168,
+    "fill": 0,
+    "dilated_cloud": 235857,
+    "cirrus": 0,
+    "cloud": 158082,
+    "cloud_shadow": 270546
+  },
+  "temperature_stats_valid_only": {
+    "n": 29017522,
+    "min": 16.24859619140625,
+    "max": 69.6380615234375,
+    "mean": 28.92176040892893,
+    "median": 28.601318359375,
+    "std": 2.089909587856771
+  },
+  "patches_accepted": 3039,
+  "patches_skipped": 51001,
+  "patches_with_partial_invalid": 665,
+  "notes": [],
+  "generated_at": "2026-10-31T10:08:09"
+}

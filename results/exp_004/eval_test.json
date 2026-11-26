@@ -129,7 +129,7 @@
     "masked_pixels_total": 404671,
     "params": 1182913,
     "device": "cuda",
-    "elapsed_s": 53.4,
+    "elapsed_s": 41.7,
     "data_range": 1.0
   },
   "comparison": {

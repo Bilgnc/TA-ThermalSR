@@ -1,5 +1,51 @@
 # Research Decision Log - Thermal Image Super Resolution
 
+## Indeks
+
+Daftar keputusan metodologis. Setiap entri menjawab **apa yang diputuskan, mengapa,
+dan apa dampaknya pada kode/naskah**. Bila dua dokumen berbeda, entri di sini yang berlaku.
+
+**28 keputusan.** Yang paling sering ditanyakan pembimbing:
+**DEC-014** (degradasi LR), **DEC-022** (dataset resmi), **DEC-024** (patch 256),
+**DEC-026** (resep L1 + AdamW 5×10⁻⁴), **DEC-028** (ERA5 tidak dipakai).
+
+| Kode | Keputusan | Status |
+|---|---|---|
+| DEC-001 | Project Initialization | — |
+| DEC-002 | Baseline Choice | — |
+| DEC-003 | Target Strategy (Opsi 2 - Synthetic Degradation) | PENDING_SUPERVISOR_APPROVAL |
+| DEC-004 | Model Architecture | PENDING_SUPERVISOR_APPROVAL - placeholder only |
+| DEC-005 | Metrics | — |
+| DEC-006 | ERA5 Integration | BLOCKED - awaiting supervisor decision |
+| DEC-007 | Upscale Factor | TBD in config (marked as TBD) |
+| DEC-008 | Dataset Product/Version | BLOCKED - awaiting data availability report |
+| DEC-009 | Java Island Extent | PENDING_SUPERVISOR_APPROVAL |
+| DEC-010 | Train/Val/Test Split | PENDING_SUPERVISOR_APPROVAL |
+| DEC-011 | Cloud Masking (QA_PIXEL Landsat C2 L2) | ACCEPTED (implementasi). Rebuild dataset + retraining belum dijalankan. |
+| DEC-012 | Cloud-free Temporal Composite | PENDING_SUPERVISOR_APPROVAL |
+| DEC-013 | Dataset Dinamis GEE (negara → kecamatan) & Arsip Nasional | FUTURE_SCOPE / PENDING_SUPERVISOR_APPROVAL |
+| DEC-014 | Degradasi LR Kanonik: Bicubic 4x (bukan subsampling) | diputuskan, menunggu eksekusi di server kampus |
+| DEC-015 | Metrik Bermask: SSIM di Tepi Mask & NaN | diputuskan & diterapkan |
+| DEC-016 | Dataset Berbasis QA_PIXEL & Batch Seragam 32 | diputuskan & diterapkan |
+| DEC-017 | Baseline Konvensional Selesai, Baseline Geosains Menyusul di Jalur Training | APPROVED_FOR_BASELINE_YANG_SUDAH_ADA / PENDING untuk nama spesifik baseline geosains |
+| DEC-018 | Pembagian Model: Bilal = CNN-based, Zharif = Attention-based | APPROVED |
+| DEC-019 | Software Menjadi Aplikasi Desktop dengan Backend CPU / CUDA / ROCm (+ opsional Apple Silicon) | APPROVED / implementasi belum |
+| DEC-020 | Script Training & TA Dikelola sebagai Local Library | APPROVED / implementasi sebagian (`setup.py` ada, install editable belum diverifikasi) |
+| DEC-021 | Dataset & Program Pengambilan Data Disiapkan Minggu 1–8 November | APPROVED / in progress |
+| DEC-022 | Dataset Resmi TA = Dataset Bersama dari Pembimbing | APPROVED / dataset sudah diunduh + diaudit; **temuan audit belum layak sebagai dasar angka laporan** (548 patch 256² penuh, NDVI di luar [−1,1], 11/15 berkas 4–15% valid) → eksperimen baru dijalankan terpisah, angka resmi tetap dari dataset lama sampai ada keputusan tertulis berikutnya |
+| DEC-023 | Capaian 2026-11-23: Script CNN + Minimal 1 Model Terlatih | APPROVED / in progress |
+| DEC-024 | Patch Size Menjadi Hyperparameter, Default 256×256 | APPROVED / default 256, hyperparameter lain menyusul |
+| DEC-025 | Verifikasi Script via GitHub: Pemetaan Persamaan Paper ↔ Kode | **SELESAI 2026-11-25** — repository **private** |
+| DEC-026 | Resep Training Seragam: L1 Loss + AdamW + lr 5e-4 | APPROVED / diimplementasi; hasil exp_004 di `docs/hasil_exp_004_20261118.md` |
+| DEC-027 | Ekspor Ulang Dataset EE v2 (mosaic + band mentah) — DITUNDA | PENDING_SUPERVISOR_APPROVAL |
+| DEC-028 | ERA5-Land Tidak Dipakai sebagai Kanal Masukan Model | ACCEPTED |
+
+> Indeks dibangun dari isi dokumen (judul + status), bukan ditulis tangan.
+> `tests/test_decision_log_index.py` gagal bila ada entri yang belum terdaftar atau
+> nomor DEC melompat, sehingga keputusan baru tidak bisa "hilang" dari indeks.
+
+---
+
 ## DEC-001 - Project Initialization
 Date: 2026-09-30
 Decision: Initialize project structure with modular pipeline (data, models, training, inference, evaluation)
@@ -119,6 +165,18 @@ Impact on code: jalur composite tidak dijalankan secara default
 Impact on paper: Bab III (batasan metode), Bab IV (pembahasan)
 Status: PENDING_SUPERVISOR_APPROVAL
 
+## DEC-013 - Dataset Dinamis GEE (negara → kecamatan) & Arsip Nasional
+Date: 2026-10-18
+Decision: HANYA rancangan arsitektur + dokumen proposal; belum diimplementasikan
+Reason: Perluasan scope dari Pulau Jawa; data batas administrasi harus dari sumber resmi dan versioned; tidak boleh menyebut proses ini "scraping".
+Evidence: `Obsidian/07_Dataset_Methodology/Rancangan Dataset Dinamis GEE (FUTURE).md`
+Supervisor approval: REQUIRED
+Impact on code: kontrak modul/interface saja (belum ada implementasi)
+Impact on paper: Bab I (ruang lingkup), Bab III (rencana pengembangan)
+Status: FUTURE_SCOPE / PENDING_SUPERVISOR_APPROVAL
+
+---
+
 ## DEC-014 - Degradasi LR Kanonik: Bicubic 4x (bukan subsampling)
 
 **Tanggal:** 2026-10-28 · **Status:** diputuskan, menunggu eksekusi di server kampus
@@ -198,18 +256,6 @@ demo harus diregenerasi (bukan diedit manual). Angka lama (59,77/57,78 pada
 **Implementasi:** `backend/scripts/export_java_gee.py` (ekspor QA),
 `download_from_drive_ee.py`, `preprocess_java_patches.py`, `train_exp_001.py --packed`,
 `rebuild_dataset_loop.py`.
-
-## DEC-013 - Dataset Dinamis GEE (negara → kecamatan) & Arsip Nasional
-Date: 2026-10-18
-Decision: HANYA rancangan arsitektur + dokumen proposal; belum diimplementasikan
-Reason: Perluasan scope dari Pulau Jawa; data batas administrasi harus dari sumber resmi dan versioned; tidak boleh menyebut proses ini "scraping".
-Evidence: `Obsidian/07_Dataset_Methodology/Rancangan Dataset Dinamis GEE (FUTURE).md`
-Supervisor approval: REQUIRED
-Impact on code: kontrak modul/interface saja (belum ada implementasi)
-Impact on paper: Bab I (ruang lingkup), Bab III (rencana pengembangan)
-Status: FUTURE_SCOPE / PENDING_SUPERVISOR_APPROVAL
-
----
 
 ## DEC-017 - Baseline Konvensional Selesai, Baseline Geosains Menyusul di Jalur Training
 

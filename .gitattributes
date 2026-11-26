@@ -1,3 +1,39 @@
+# Normalisasi akhir baris dan penanda biner.
+#
+# Tanpa berkas ini, setiap `git add` di Windows memunculkan puluhan peringatan
+# "CRLF will be replaced by LF" dan Git mencoba membaca .npz/.pth sebagai teks.
+# Itu tidak merusak, tetapi menyulitkan pemeriksaan diff — terutama saat pembimbing
+# meninjau repo publikasi dari Linux.
+
+# Default: teks, dinormalisasi ke LF di repo
 * text=auto eol=lf
+
+# Skrip Windows harus tetap CRLF agar dapat dijalankan cmd.exe
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Berkas biner: jangan pernah diubah akhir barisnya
 *.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
 *.npz binary
+*.npy binary
+*.pth binary
+*.pt binary
+*.pkl binary
+*.tif binary
+*.tiff binary
+*.tar binary
+*.gz binary
+*.mp3 binary
+*.wav binary
+*.mp4 binary
+
+# Knowledge graph: jangan di-merge otomatis (dibangun ulang utuh)
+graphify-out/graph.json merge=graphify

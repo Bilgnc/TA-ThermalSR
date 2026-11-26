@@ -1,0 +1,5 @@
+model,s_per_epoch_median,s_per_epoch_min,s_per_epoch_max,total_s
+ResidualThermalSR,16.6,12.5,19.0,478.5
+ESPCN,9.7,2.1,76.5,1193.4
+EDSR,9.7,2.1,76.5,1193.4
+VDSR,9.7,2.1,76.5,1193.4

@@ -82,8 +82,10 @@ dibandingkan *baseline* bicubic **54,07 dB** (selisih **+1,51 dB**), SSIM
 (turun **20,6%**). Model mengungguli seluruh pembanding *deep learning*: EDSR
 54,29 dB, VDSR 54,04 dB, dan ESPCN 52,89 dB. Uji berpasangan Wilcoxon
 menunjukkan model **menang pada 904 dari 904 patch tanpa kecuali** (r_rb = 1,000;
-persentil ke-1 selisih masih +0,53 dB), sehingga keunggulan bersifat sistematis
-dan bukan efek rata-rata. Selisih positif konsisten pada **kelima tanggal uji**
+p = 1,5×10⁻¹⁴⁹; persentil ke-1 selisih masih +0,53 dB), sehingga keunggulan bersifat
+sistematis dan bukan efek rata-rata. Pengulangan pada tiga seed memberi
+**55,583 ± 0,006 dB** (selisih **+1,516 ± 0,006 dB**), jadi keunggulan tidak
+bergantung pada satu undian inisialisasi. Selisih positif konsisten pada **kelima tanggal uji**
 (+1,24 sampai +1,56 dB). Kontribusi penelitian ini: (i) evaluasi SR termal pada
 dataset bersama dengan **pembagian spasial** untuk mencegah kebocoran antar
 tanggal, (ii) **protokol evaluasi bermask** yang hanya menilai piksel dengan
@@ -120,8 +122,10 @@ bicubic baseline of **54.07 dB** (**+1.51 dB**), SSIM **0.9904** versus 0.9871,
 and MAE **0.169 °C** versus **0.212 °C** (**20.6%** lower). It outperforms every
 deep-learning comparator: EDSR 54.29 dB, VDSR 54.04 dB, and ESPCN 52.89 dB. A
 paired Wilcoxon test shows the model **wins on 904 of 904 patches without
-exception** (r_rb = 1.000; the first percentile of the difference is still
-+0.53 dB), so the advantage is systematic rather than an averaging effect. The
+exception** (r_rb = 1.000; p = 1.5×10⁻¹⁴⁹; the first percentile of the difference
+is still +0.53 dB), so the advantage is systematic rather than an averaging effect.
+Repeating training with three seeds gives **55.583 ± 0.006 dB** (gain
+**+1.516 ± 0.006 dB**), so the advantage does not depend on a single initialisation. The
 gain is positive on **all five test dates** (+1.24 to +1.56 dB). Contributions:
 (i) thermal SR evaluation on a shared dataset with a **spatial split** to prevent
 cross-date leakage, (ii) a **masked evaluation protocol** that scores only
@@ -166,10 +170,132 @@ penelitian ini bermanfaat dan dapat dilanjutkan oleh peneliti berikutnya.
 
 ## g. Daftar Isi
 
-Bagian Awal (a–j) · **BAB I PENDAHULUAN** (1.1–1.6) · **BAB II LANDASAN TEORI**
-(2.1–2.10) · **BAB III METODOLOGI PENELITIAN** (3.1–3.11) · **BAB IV HASIL DAN
-PEMBAHASAN** (4.1–4.11) · **BAB V PENUTUP** (5.1–5.3) · Daftar Pustaka ·
-Lampiran
+> Nomor halaman diisi saat ekspor PDF (lihat `docs/Ekspor Dokumen - DOCX & PDF.md`).
+> Daftar isi ini dibangun dari heading naskah, sehingga selalu sama dengan isi.
+
+**Bagian Awal**
+
+| a. | Lembar Judul |
+| b. | Lembar Pengesahan |
+| c. | Abstrak |
+| d. | Abstract |
+| e. | Surat Pernyataan Tidak Plagiat |
+| f. | Kata Pengantar |
+| g. | Daftar Isi |
+| h. | Daftar Tabel |
+| i. | Daftar Gambar |
+| j. | Daftar Simbol |
+
+
+**BAB I — PENDAHULUAN**
+
+- **1.1** Latar Belakang
+- **1.2** Perumusan Masalah
+- **1.3** Batasan Masalah
+- **1.4** Tujuan Penelitian
+- **1.5** Manfaat Penelitian
+- **1.6** Sistematika Penulisan
+
+**BAB II — LANDASAN TEORI**
+
+- **2.1** Suhu Permukaan Daratan dan Penginderaan Termal
+    - 2.1.1 Radiasi Termal dan Land Surface Temperature
+    - 2.1.2 Landsat 8 dan Band ST_B10
+    - 2.1.3 Keterbatasan Resolusi Spasial dan Gangguan Awan
+    - 2.1.4 Geometri Orbit dan Cakupan Data
+- **2.2** Super-Resolution
+    - 2.2.1 Formulasi Masalah
+    - 2.2.2 Protokol Degradasi
+    - 2.2.3 Dari Interpolasi Klasik ke Pembelajaran Mendalam
+- **2.3** Arsitektur CNN untuk Super-Resolution
+    - 2.3.1 SRCNN
+    - 2.3.2 VDSR dan Pembelajaran Residual
+    - 2.3.3 ESPCN dan Sub-Piksel Konvolusi
+    - 2.3.4 EDSR
+    - 2.3.5 RCAN dan Mekanisme Perhatian
+    - 2.3.6 Transformer: SwinIR
+    - 2.3.7 GAN dan Trade-off Persepsi
+- **2.4** Super-Resolution pada Citra Termal
+    - 2.4.1 Tantangan PBVS dan TherISuRNet
+    - 2.4.2 SR Termal di Luar Penginderaan Jauh
+    - 2.4.3 SR pada Data Landsat dan Penginderaan Jauh
+- **2.5** Downscaling LST dan Peran Data Bantu
+- **2.6** Kualitas Data: Masking Piksel Tidak Sah
+- **2.7** Evaluasi: Metrik dan Uji Statistik
+    - 2.7.1 PSNR, SSIM, dan MAE
+    - 2.7.2 Uji Berpasangan
+    - 2.7.3 Mengapa Baseline Interpolasi Wajib Ada
+- **2.8** Penelitian Terkait: Keluarga Pendekatan Peningkatan Resolusi Termal
+- **2.9** Posisi Penelitian: Celah dan Kebaruan
+- **2.10** Kerangka Pemikiran
+
+**BAB III — METODOLOGI PENELITIAN**
+
+- **3.1** Jenis dan Pendekatan Penelitian
+- **3.2** Lokasi dan Waktu Penelitian
+- **3.3** Data Penelitian
+    - 3.3.1 Citra Termal Landsat 8
+    - 3.3.2 ERA5-Land
+    - 3.3.3 Wilayah Sampel dan Pembagian Data
+    - 3.3.4 Jumlah Data
+- **3.4** Praproses Data
+    - 3.4.1 Konversi DN ke Suhu Permukaan
+    - 3.4.2 Masking Piksel Tidak Valid
+    - 3.4.3 Pembentukan Pasangan HR–LR
+    - 3.4.4 Ekstraksi Patch
+    - 3.4.5 Normalisasi
+    - 3.4.6 NDVI sebagai Band Pendamping, Bukan Kanal Masukan
+- **3.5** Perancangan Model ResidualThermalSR
+    - 3.5.1 Gagasan Dasar: Belajar Koreksi, Bukan Mengganti
+    - 3.5.2 Arsitektur
+    - 3.5.3 Mengapa Residual dan Mengapa Dibatasi
+- **3.6** Prosedur Pelatihan
+- **3.7** Model Pembanding dan Baseline
+- **3.8** Metrik Evaluasi dan Uji Statistik
+    - 3.8.1 Metrik
+    - 3.8.2 Uji Berpasangan
+    - 3.8.3 Aturan Anti-Cherry-Pick
+- **3.9** Alur Penelitian
+- **3.10** Reproduksibilitas dan Lingkungan Komputasi
+- **3.11** Keterbatasan Metodologi
+
+**BAB IV — HASIL DAN PEMBAHASAN**
+
+- **4.1** Lingkungan Eksperimen dan Biaya Komputasi
+- **4.2** Kurva Pelatihan
+- **4.3** Perbandingan Kuantitatif pada Seluruh Patch Uji
+- **4.4** Uji Berpasangan
+- **4.5** Pengaruh Tekstur Patch terhadap PSNR
+    - 4.5.1 Konsistensi lintas tanggal
+- **4.6** Studi Kasus: Terburuk, Median, dan Terbaik
+- **4.7** Efisiensi Komputasi
+- **4.8** Catatan tentang Cakupan Wilayah dan Purwarupa
+- **4.9** Pembahasan
+    - 4.9.1 Mengapa selisihnya kecil
+    - 4.9.2 Mengapa tetap berarti
+    - 4.9.3 Mengapa urutan arsitektur berbeda dari literatur
+    - 4.9.4 Perbandingan dengan literatur
+    - 4.9.5 Keterbatasan
+    - 4.9.6 Ancaman terhadap validitas
+    - 4.9.7 Ketahanan terhadap Seed Inisialisasi
+- **4.10** Implikasi Praktis
+- **4.11** Ringkasan Temuan
+
+**BAB V — PENUTUP**
+
+- **5.1** Kesimpulan
+- **5.2** Keterbatasan
+- **5.3** Saran
+
+**DAFTAR PUSTAKA**
+
+
+**LAMPIRAN**
+
+- Lampiran A — Pemetaan Persamaan Matematis ke Implementasi Kode
+- Lampiran B — Daftar Berkas Artefak
+- Kaitan Dokumen
+
 
 ## h. Daftar Tabel
 
