@@ -23,6 +23,8 @@ outputs/checkpoints/*
 !outputs/checkpoints/cmp_ee4c_espcn/
 outputs/checkpoints/exp_004/*
 !outputs/checkpoints/exp_004/best_model.pth
+# riwayat pelatihan (4,6 KB) — dipakai GUI untuk menggambar kurva loss
+!outputs/checkpoints/exp_004/training_history.json
 outputs/checkpoints/cmp_ee4c_edsr/*
 !outputs/checkpoints/cmp_ee4c_edsr/best_model.pth
 outputs/checkpoints/cmp_ee4c_vdsr/*
