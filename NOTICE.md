@@ -19,7 +19,7 @@ Seluruh kode sumber di repository ini:
 
 | Objek | Status hak cipta |
 |---|---|
-| **Naskah Tugas Akhir** (`docs/paper/`, `Obsidian/10_Paper/`) | Hak cipta penulis. Kutipan mengikuti kaidah sitasi ilmiah, bukan lisensi perangkat lunak. |
+| **Naskah Tugas Akhir** (disimpan terpisah, tidak dipublikasikan) | Hak cipta penulis. Kutipan mengikuti kaidah sitasi ilmiah, bukan lisensi perangkat lunak. |
 | **Data Landsat 8 C2 L2** | Domain publik USGS. Diakses via Google Earth Engine dengan Syarat Layanan Google. Tidak disertakan di repository. |
 | **PDF paper pihak ketiga** (`paper/`, bila ada) | Hak cipta masing-masing penulis dan penerbit. Disimpan hanya untuk studi; tidak di-commit (lihat `.gitignore`). |
 | **Bobot model** (`*.pth`) | Tidak disertakan karena ukuran; dapat dibangun ulang dari konfigurasi yang tersedia. |

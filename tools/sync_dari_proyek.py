@@ -94,10 +94,8 @@ EXTRA = [
     "backend/scripts/ekspor_tabel_csv.py",
     "docs/perbandingan_arsitektur_EE_20261118.md",
     "docs/decision_log.md",
-    "docs/audit_keseluruhan_20261125.md",
-    # arsip angka dataset lama — dirujuk oleh docs/ANGKA_RESMI.md
-    "docs/_ARSIP_ANGKA_RESMI_dataset_lama_20261031.md",
-    "docs/_ARSIP_ANGKA_RESMI_20261029.md",
+    # dokumen yang TIDAK dipublikasikan (naskah TA, audit internal, arsip angka lama)
+    # sengaja tidak didaftarkan di sini — lihat EXCLUDE_DOCS.
     # uji penjaga teks gambar (dibuat 2026-11-25)
     "tests/test_figure_text_parity.py",
     "tests/test_requirements_parity.py",

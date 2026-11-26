@@ -14,13 +14,15 @@ paling cepat:
 
 | Urutan | Berkas | Yang diperiksa |
 |---|---|---|
-| 1 | `README.md` §4 | tabel pemetaan **14 butir** persamaan → fungsi kode (`path:baris`) |
+| 0 | `python scripts/verifikasi_cepat.py` | jalankan dulu: model + 30 patch, ±5 detik |
+| 1 | `README.md` §5 | tabel pemetaan **14 butir** persamaan → fungsi kode (`path:baris`) |
 | 2 | `backend/src/models/residual_thermal_sr.py` | arsitektur: residual block, `PixelShuffle`, kepala residual nol, batas koreksi |
 | 3 | `backend/src/training/trainer.py` | loss L1 bermask (`_MaskedL1`) dan optimizer AdamW |
 | 4 | `backend/src/evaluation/evaluator.py` | PSNR / SSIM / MAE yang menghormati mask |
 | 5 | `configs/exp_004.yaml` | seluruh hyperparameter yang dilaporkan Bab III |
 | 6 | `results/exp_004/analisis_bab4.json` | angka mentah yang menjadi sumber tabel Bab IV |
-| 7 | `docs/paper/Laporan-TA-Lengkap.md` | naskah (Bab III metodologi, Bab IV hasil) |
+| 7 | `docs/DATASET.md` | isi dataset, hasil, dan keterbatasannya |
+| 8 | `docs/decision_log.md` | alasan tiap keputusan metodologis (DEC-001…DEC-028) |
 
 ### 1.2 Apa yang dimaksud "verifikasi persamaan"
 
@@ -38,11 +40,11 @@ Contoh yang sudah dicocokkan:
 | `L = Σ\|ŷ−y\|·M / ΣM` | `_MaskedL1.forward` | `trainer.py:57` |
 | `PSNR = 10·log₁₀(1/MSE)` | `calculate_metrics` | `evaluator.py:8` |
 
-Tiga hal yang paling sering jadi pertanyaan, sudah dijawab di naskah:
+Tiga hal yang paling sering jadi pertanyaan:
 
 1. **`PixelShuffle` tidak langsung menghasilkan 1 kanal.** Ia menghasilkan 64 kanal
    @256×256; kepala residual yang memadatkannya menjadi 1 kanal suhu. Deskripsi
-   populer ESPCN sering menyederhanakan langkah ini — naskah tidak.
+   populer ESPCN sering menyederhanakan langkah ini; kode dan README §5.1 tidak.
 2. **Ada `α · tanh` yang membatasi koreksi** menjadi ±0,06 (±6 °C pada skala
    normalisasi 100 °C). Ini bukan penjumlahan residual biasa; tanpa batas ini model
    bisa menghasilkan lonjakan suhu yang tidak fisik.
@@ -128,7 +130,7 @@ python backend/scripts/make_pipeline_diagram.py \
 ```
 
 Bila mengubah angka di `results/exp_004/`, perbarui **sekaligus**:
-`docs/ANGKA_RESMI.md`, `Obsidian/09_Results/ANGKA RESMI.md`, dan naskah Bab IV.
+`docs/ANGKA_RESMI.md` dan `results/exp_004/analisis_bab4.json`.
 
 ### 2.5 Menyinkronkan ke repository publikasi
 
@@ -162,5 +164,5 @@ Masalah: dua gambar Bab III yang tercetak di naskah menggambarkan dataset LAMA.
 ## Lisensi
 
 Kode berlisensi **MIT** (lihat `LICENSE`, teks verbatim tanpa modifikasi). Batas
-cakupannya — termasuk penegasan bahwa naskah TA, data Landsat, dan PDF pihak ketiga
+cakupannya — termasuk penegasan bahwa data Landsat dan PDF pihak ketiga
 **tidak** tercakup lisensi perangkat lunak ini — ada di `NOTICE.md`.

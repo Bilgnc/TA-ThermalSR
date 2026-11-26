@@ -65,7 +65,7 @@ mengapa. Setiap perubahan angka wajib dicatat di sini **dan** di `docs/ANGKA_RES
   dengan penjaga "tidak boleh 0 tes terkumpul" dan "jumlah tes harus sama dengan README".
 - `tests/test_figure_text_parity.py` — menolak istilah dataset lama pada teks gambar.
 - `tests/test_qa_sidecar_portability.py` — kasus `.tif` vs `.TIF`.
-- `docs/audit_keseluruhan_20261125.md` (46 temuan) dan ringkasannya di vault.
+- audit menyeluruh 46 temuan (disimpan di repo kerja, tidak dipublikasikan).
 - Label **ARSIP** pada 13 dokumen lama yang masih memuat angka 60,05 dB.
 
 ### Diubah
@@ -117,4 +117,4 @@ mengapa. Setiap perubahan angka wajib dicatat di sini **dan** di `docs/ANGKA_RES
 
 PSNR 60,046 dB pada 24.593 patch validasi, Landsat 9, patch 96, mask `QA_PIXEL`.
 **Tidak lagi dipakai** sebagai angka laporan; dipertahankan sebagai jejak protokol
-(`docs/_ARSIP_ANGKA_RESMI_dataset_lama_20261031.md`).
+(arsip di repo kerja).

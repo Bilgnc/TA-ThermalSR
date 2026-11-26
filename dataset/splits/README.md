@@ -34,7 +34,8 @@ Isi berkas juga mencatat protokol praprosesnya:
 
 `spatial_holdout.json` berasal dari **dataset lama** (Landsat 9, 58.872 patch, protokol
 holdout lon ≥ 113,0 °E) dan **tidak dipakai** oleh pipeline dataset EE. Berkas itu
-dipertahankan sebagai jejak protokol lama; jangan dipakai untuk eksperimen baru.
+hanya ada di repo kerja sebagai jejak protokol lama; **tidak disertakan** di repository
+publikasi. Jangan dipakai untuk eksperimen baru.
 
 ## Aturan
 
