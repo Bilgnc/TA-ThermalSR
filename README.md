@@ -12,6 +12,24 @@ yang menjelaskan mengapa setiap keputusan diambil.
 > matematika** pada paper rujukan, sesuai arahan bimbingan 16 November 2026.
 > Inti pemeriksaan ada di [§5 Pemetaan persamaan → kode](#5-pemetaan-persamaan--kode).
 
+> [!IMPORTANT]
+> ### Keterbatasan dataset — baca sebelum menafsirkan angka
+>
+> Dataset dari pembimbing **bukan mosaik Pulau Jawa**. Setiap berkas hanya irisan
+> **satu scene** Landsat, sehingga:
+>
+> | Keterbatasan | Akibat |
+> |---|---|
+> | Cakupan hanya sebagian area sampel | **peta suhu seluruh Pulau Jawa tidak dapat dibuat**; GUI hanya menampilkan hasil per ubin |
+> | Cakupan tidak merata | Jawa Barat 87–99 %, Jawa Tengah **10–13 %**, Jawa Timur 28–87 % |
+> | Tidak ada band `QA_PIXEL` | mask memakai rentang fisik 250–345 K, bukan deteksi awan → **klaim "bebas awan" tidak dibuat** |
+>
+> Tiga hal lain: **NDVI rusak** (di luar [−1, 1], tidak dipakai sebagai masukan) ·
+> **LST mengandung nilai tak fisis** (244–356 K) · **satu musim saja** (Juli–September).
+>
+> Rincian + bukti: [§4 Dataset](#4-dataset-isi-hasil-dan-keterbatasan) dan
+> [`docs/DATASET.md`](docs/DATASET.md). Keterbatasan metodologis: [§9](#9-catatan-dan-keterbatasan).
+
 ---
 
 ## 1. Mulai cepat — verifikasi dalam 3 menit
@@ -26,7 +44,7 @@ pip install -r requirements.txt
 
 python scripts/verifikasi_cepat.py        # model utama, ±5 detik
 python scripts/verifikasi_cepat.py --semua  # bandingkan 4 model
-pytest -q                                  # 348 tes
+pytest -q                                  # 352 tes
 ```
 
 Keluaran yang diharapkan (subset 30 patch, CPU atau GPU):
@@ -70,7 +88,8 @@ GUI resmi adalah **`frontend/app_hasil_ee.py`** (dataset EE, model `exp_004`).
 | Data | Landsat 8 C2 L2 `ST_B10` (dataset bersama pembimbing, 2020–2025) |
 | Eksperimen | **selesai** — model utama + 3 pembanding + 3 seed |
 | Naskah | draf lengkap sudah dikirim ke pembimbing untuk diperiksa |
-| Tes | 348 lulus · CI hijau |
+| Tes | 352 lulus · CI hijau |
+| **Keterbatasan utama** | **tidak dapat membuat peta mosaik seluruh Pulau Jawa** · tanpa band `QA_PIXEL` · NDVI tidak dipakai · satu musim → [rincian](#4-dataset-isi-hasil-dan-keterbatasan) |
 
 ---
 
@@ -102,6 +121,13 @@ Angka mentah: [`results/exp_004/analisis_bab4.json`](results/exp_004/analisis_ba
 [`results/exp_004/eval_test.json`](results/exp_004/eval_test.json) ·
 [`results/exp_004/multi_seed.json`](results/exp_004/multi_seed.json) ·
 tabel CSV [`results/exp_004/tabel_4_*.csv`](results/exp_004/).
+
+> [!WARNING]
+> **Angka di atas berlaku untuk 904 patch pada tiga klaster kabupaten sampel — bukan
+> untuk seluruh Pulau Jawa.** Dataset tidak dapat menghasilkan peta mosaik Jawa
+> (lihat keterbatasan di bagian atas dokumen ini). Model juga tidak menciptakan
+> informasi termal di bawah ±100 m, karena kanal termal TIRS beresolusi *native* ±100 m;
+> yang dipertajam adalah representasi spasial pada grid 30 m.
 
 ---
 
@@ -197,7 +223,7 @@ memperburuk hasil interpolasi pada data ini.
 │   │   └── inference/     # Inferencer
 │   └── scripts/           # 47 skrip — indeks: backend/scripts/README.md
 ├── configs/               # aktif: exp_002…004 + cmp_ee4c_{edsr,espcn,vdsr}
-├── tests/                 # 38 berkas, 348 tes (CI: GitHub Actions)
+├── tests/                 # 38 berkas, 352 tes (CI: GitHub Actions)
 ├── frontend/              # Purwarupa Streamlit (app_hasil_ee.py = resmi)
 ├── scripts/
 │   ├── verifikasi_cepat.py   # pemeriksaan 30 patch, ±5 detik
@@ -304,7 +330,7 @@ CI menjalankan suite yang sama pada setiap push ke `main`
 
 | Lingkungan | Hasil |
 |---|---|
-| Mesin lengkap (dataset + checkpoint + vault) | **348 passed** |
+| Mesin lengkap (dataset + checkpoint + vault) | **352 passed** |
 | Salinan repo ini (tanpa dataset mentah/vault) | **± 313 passed, ± 35 skipped** |
 | CI (Linux, CPU) | **± 312 passed, ± 36 skipped** |
 
