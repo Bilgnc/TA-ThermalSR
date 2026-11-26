@@ -160,6 +160,16 @@ exp_name = st.sidebar.selectbox("Eksperimen", list(EXPERIMENTS))
 spec = EXPERIMENTS[exp_name]
 cfg = load_config(str(spec["config"]))
 pdir = ROOT / cfg["data"]["patches_dir"]
+
+# Fallback verifikasi: repo publikasi tidak memuat dataset penuh (1,5 GB), hanya
+# subset 30 patch di dataset/uji_verifikasi/. Tanpa fallback ini GUI langsung
+# berhenti dengan "Tidak ada patch" sehingga orang yang baru clone tidak melihat apa pun.
+_VERIF = ROOT / "dataset" / "uji_verifikasi"
+MODE_VERIFIKASI = False
+if not (pdir / "test").is_dir() and (_VERIF / "test").is_dir():
+    pdir = _VERIF
+    MODE_VERIFIKASI = True
+
 tmin, tmax = float(cfg["data"]["temp_min"]), float(cfg["data"]["temp_max"])
 patch_hr = int(cfg["data"]["patch_size_hr"])
 scale = int(cfg["data"]["upscale_factor"])
@@ -173,6 +183,16 @@ names = load_index(str(pdir), split, tmin, tmax, False)
 if not names:
     st.warning(f"Tidak ada patch pada split '{split}'.")
     st.stop()
+
+if MODE_VERIFIKASI:
+    st.info(
+        "**Mode verifikasi (subset).** Dataset penuh tidak disertakan di repository ini, "
+        "jadi GUI membaca 30 patch uji di `dataset/uji_verifikasi/`. Angka yang tampil di "
+        "sini untuk memeriksa bahwa program berjalan — **bukan** angka resmi "
+        "(904 patch: PSNR 55,579 dB vs bicubic 54,067 dB). Untuk dataset penuh, letakkan "
+        "patch di `dataset/processed/ee_patches_256/`.",
+        icon="ℹ️",
+    )
 
 npz_path = ROOT / cfg.get("evaluation", {}).get("results_dir", f"results/{cfg['experiment']['id']}") \
     / f"per_patch_{split}.npz"
@@ -202,7 +222,18 @@ else:
     default_name = names[0]
     sel = 0
 
-pick = st.sidebar.selectbox("Patch", names, index=names.index(default_name))
+pick = st.sidebar.selectbox(
+    "Patch", names,
+    index=names.index(default_name) if default_name in names else 0,
+)
+if default_name not in names:
+    # Terjadi bila per_patch_*.npz berisi lebih banyak patch daripada folder data
+    # (mis. subset verifikasi 30 patch vs metrik 904 patch). Tanpa penjagaan ini,
+    # names.index() melempar ValueError dan seluruh GUI berhenti.
+    st.sidebar.caption(
+        f"Catatan: metrik per patch memuat {len(pp['nama']) if pp is not None else 0} entri, "
+        f"sedangkan folder data berisi {len(names)} patch. Daftar patch mengikuti folder data."
+    )
 st.sidebar.caption(f"Model: {device.upper()} · checkpoint epoch {ck_epoch} · {len(names)} patch")
 
 base_mode = st.sidebar.selectbox(

@@ -17,6 +17,10 @@ import pytest
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BACKEND = os.path.join(PROJECT_ROOT, "backend")
 CKPT_MAIN = os.path.join(PROJECT_ROOT, "outputs", "checkpoints", "exp_004", "best_model.pth")
+# make_comparison_figure.py masih memakai checkpoint dataset LAMA (pool 96).
+# Penjaganya harus memeriksa berkas yang benar-benar dibutuhkan skrip itu, bukan
+# exp_004 — kalau tidak, tes berhenti di-skip begitu exp_004 ada lalu gagal.
+CKPT_LAMA = os.path.join(PROJECT_ROOT, "outputs", "checkpoints", "best_model.pth")
 
 
 def _run(script, *extra, timeout=500):
@@ -56,8 +60,8 @@ def test_diagram_arsitektur_tanpa_checkpoint_tetap_jalan(tmp_path):
     assert any(p.endswith(".png") for p in os.listdir(tmp_path))
 
 
-@pytest.mark.skipif(not os.path.exists(CKPT_MAIN),
-                    reason="checkpoint model utama tidak ada")
+@pytest.mark.skipif(not os.path.exists(CKPT_LAMA),
+                    reason="checkpoint dataset lama (dipakai make_comparison_figure) tidak ada")
 def test_figure_perbandingan_menyimpan_jejak_angka(tmp_path):
     res = _run("make_comparison_figure.py", "--pool", "96", "--n-examples", "1",
                "--outdir", str(tmp_path), "--dpi", "100")

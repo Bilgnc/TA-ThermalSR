@@ -7,19 +7,39 @@ __pycache__/
 .pytest_cache/
 
 # Bobot model dan keluaran latihan (dibangun ulang dari config)
-*.pth
 *.pt
 *.ckpt
-outputs/
 *.log
 
-# Dataset mentah dan patch (8+ GB, tidak boleh masuk git)
+# `outputs/` tidak dilacak, KECUALI empat checkpoint yang sengaja disertakan agar
+# repo dapat dijalankan tanpa melatih ulang (37 MB total). Git tidak dapat
+# me-reinclude berkas di dalam folder yang diabaikan, jadi tiap tingkat dibuka.
+outputs/*
+!outputs/checkpoints/
+outputs/checkpoints/*
+!outputs/checkpoints/exp_004/
+!outputs/checkpoints/cmp_ee4c_edsr/
+!outputs/checkpoints/cmp_ee4c_vdsr/
+!outputs/checkpoints/cmp_ee4c_espcn/
+outputs/checkpoints/exp_004/*
+!outputs/checkpoints/exp_004/best_model.pth
+outputs/checkpoints/cmp_ee4c_edsr/*
+!outputs/checkpoints/cmp_ee4c_edsr/best_model.pth
+outputs/checkpoints/cmp_ee4c_vdsr/*
+!outputs/checkpoints/cmp_ee4c_vdsr/best_model.pth
+outputs/checkpoints/cmp_ee4c_espcn/*
+!outputs/checkpoints/cmp_ee4c_espcn/best_model.pth
+
+# Dataset mentah dan patch (1,5 GB, tidak boleh masuk git)
 dataset/raw/
 dataset/processed/
 EE_Downloads*/
 *.tar
 *.7z
 *.zip
+
+# PENGECUALIAN: subset 30 patch uji (±10 MB) untuk membuktikan pipeline berjalan.
+!dataset/uji_verifikasi/
 
 # Berkas raster besar
 *.tif
@@ -42,3 +62,6 @@ Obsidian/
 graphify-out/
 .DS_Store
 Thumbs.db
+
+# Keluaran verifikasi (dibuat ulang tiap kali scripts/verifikasi_cepat.py dijalankan)
+results/uji_verifikasi/

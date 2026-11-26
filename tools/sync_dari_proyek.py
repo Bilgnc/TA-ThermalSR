@@ -22,8 +22,10 @@ MAX_BYTES = 3_000_000
 
 EXCLUDE_PREFIXES = (
     "Obsidian", ".obsidian", ".venv", "graphify-out", "outputs/",
-    "dataset/raw", "dataset/processed", "demo_bundle", "EE_Downloads",
-    "TA_Meet", "paper/", "__pycache__", "legacy",
+    "dataset/raw", "dataset/processed", "dataset/metadata", "demo_bundle",
+    "EE_Downloads", "TA_Meet", "paper/", "__pycache__", "legacy",
+    # tidak dipublikasikan: naskah TA, notebook, paket demo laptop
+    "docs/paper/", "notebooks/", "scripts/demo_package/",
 )
 
 EXCLUDE_FILES = {
@@ -33,11 +35,15 @@ EXCLUDE_FILES = {
     "HERMES_PROMPT_Prototype_v0.1_Thermal_Super_Resolution.md",
     # berkas milik repo publikasi ini sendiri, jangan ditimpa versi proyek kerja
     "README.md", ".gitignore", ".gitattributes",
+    # split dataset lama (58.872 patch, protokol Landsat 9) — bukan split EE
+    "dataset/splits/spatial_holdout.json",
 }
 
 # Dokumen internal yang tidak ikut dipublikasikan
 EXCLUDE_DOCS = {
     "docs/_ANGKA_RESMI_20261029.md",
+    "docs/_ARSIP_ANGKA_RESMI_20261029.md",
+    "docs/_ARSIP_ANGKA_RESMI_dataset_lama_20261031.md",
     "docs/incident_unknown_edits_20261028.md",
     "docs/prompt_tampilan_gui.md",
     "docs/server_handoff.md",
@@ -46,6 +52,10 @@ EXCLUDE_DOCS = {
     "docs/demo_sidang_laptop_8gb.md",
     "docs/gee_iam_fix.md",
     "docs/research_readiness_report.md",
+    # laporan/audit internal — bukan bagian program
+    "docs/audit_keseluruhan_20261125.md",
+    "docs/supervisor_brief_qa_reexport.md",
+    "docs/dataset_rebuild_bicubic.md",
 }
 EXCLUDE_DOC_DIRS = ("docs/CODEX/", "docs/gui_antislop/")
 
@@ -119,6 +129,12 @@ PROTECTED = {
     "tools/sync_dari_proyek.py",
     "backend/scripts/README.md",
     "configs/_arsip/README.md",
+    # paket verifikasi: dibuat langsung di repo ini, tidak berasal dari proyek kerja
+    "scripts/verifikasi_cepat.py",
+    "docs/DATASET.md",
+    "dataset/uji_verifikasi/manifest.json",
+    "dataset/uji_verifikasi/README.md",
+    "dataset/splits/README.md",
 }
 
 RESULTS = [
@@ -147,17 +163,17 @@ RESULTS = [
     "results/exp_003/eval_test.json",
 ]
 
-PAPER = [
-    ("Obsidian/10_Paper/Laporan TA - LENGKAP (Dataset EE).md",
-     "docs/paper/Laporan-TA-Lengkap.md"),
-]
+# Naskah TA TIDAK dipublikasikan: repo ini untuk verifikasi program, bukan laporan.
+PAPER: list[tuple[str, str]] = []
 FIGURES = [
     ("Obsidian/10_Paper/gambar/gambar_3_1_arsitektur.png", "docs/gambar/gambar_3_1_arsitektur.png"),
     ("Obsidian/10_Paper/gambar/gambar_3_2_pipeline.png", "docs/gambar/gambar_3_2_pipeline.png"),
     ("Obsidian/10_Paper/gambar/gambar_4_1_kurva_latih_ee.png", "docs/gambar/gambar_4_1_kurva_latih_ee.png"),
     ("Obsidian/10_Paper/gambar/gambar_4_2_perbandingan_ee.png", "docs/gambar/gambar_4_2_perbandingan_ee.png"),
     ("Obsidian/10_Paper/gambar/gambar_4_3_uji_berpasangan_ee.png", "docs/gambar/gambar_4_3_uji_berpasangan_ee.png"),
-    ("Obsidian/10_Paper/gambar/gambar_4_4_gui.png", "docs/gambar/gambar_4_4_gui.png"),
+    # gambar_4_4_gui.png TIDAK disertakan: itu tangkapan layar GUI dataset lama
+    # (localhost:8501, "win-rate 99,96 % · 24.593 patch") yang bertentangan dengan
+    # angka yang dilaporkan. Perlu screenshot baru dari app_hasil_ee.py.
 ]
 
 
@@ -231,7 +247,12 @@ def main() -> int:
     if args.prune:
         # Folder yang isinya mengikuti proyek kerja sepenuhnya. Hasil sinkron
         # tidak boleh menyimpan berkas yang sudah diarsipkan di sumber.
-        for sub in ("backend/scripts", "configs", "tests"):
+        #
+        # `outputs/` dan `dataset/uji_verifikasi/` SENGAJA tidak ikut dipangkas:
+        # keduanya disiapkan langsung di repo ini (checkpoint + subset patch) agar
+        # repo dapat dijalankan tanpa dataset 1,5 GB.
+        SKIP_PREFIX = ("outputs/", "dataset/uji_verifikasi/", "results/uji_verifikasi/")
+        for sub in ("backend/scripts", "configs", "tests", "scripts", "notebooks", "dataset"):
             d = REPO / sub
             if not d.is_dir():
                 continue
@@ -239,7 +260,7 @@ def main() -> int:
                 if not f.is_file():
                     continue
                 rel = f.relative_to(REPO).as_posix()
-                if rel in PROTECTED:
+                if rel in PROTECTED or rel.startswith(SKIP_PREFIX):
                     continue
                 if (src / rel).is_file():
                     continue

@@ -1,49 +1,47 @@
-# dataset/splits — definisi split
+# dataset/splits — definisi split dataset EE
 
-## Status sekarang
+## Split yang dipakai (angka resmi)
 
-| Split | Isi | Keterangan |
-|---|---|---|
-| `train` | 32.616 patch (scene 2023) | dipakai training |
-| `val` | 26.256 patch (scene 2024) | dipakai model selection & angka resmi |
-| `test` | **belum ada** | holdout spasial sudah *didefinisikan*, belum *dipisahkan* |
+`ee_256_split.json` — satu-satunya berkas split yang berlaku sekarang.
 
-## Holdout spasial (definisi)
+| Split | Provinsi | Jumlah patch | Peran |
+|---|---|---:|---|
+| `train` | Jawa Barat | **1.232** | pelatihan |
+| `val` | Jawa Tengah | **324** | pemilihan model (*early stopping*) |
+| `test` | Jawa Timur | **904** | **angka yang dilaporkan** |
 
-`spatial_holdout.json` — blok geografis **lon ≥ 113,0°E** (Malang selatan, Bromo–Semeru, Jember, Banyuwangi):
+Pembagian **spasial per provinsi**, bukan acak. Alasannya: tanggal berbeda pada area
+yang sama menutup areal yang hampir identik (Jaccard area valid **0,87–0,98**),
+sehingga split acak akan menempatkan patch yang hampir sama di latih dan uji —
+angka evaluasi menjadi optimistis palsu.
 
-| | Jumlah |
-|---|---|
-| Total patch train+val | 58.872 |
-| Holdout (calon test) | **12.977 (22,0%)** |
-| — berasal dari train | 10.606 |
-| — berasal dari val | 2.371 |
-| Sisa train setelah dipisah | 22.010 |
-| Sisa val setelah dipisah | 23.885 |
-| bbox holdout | lon 113,007–114,973 · lat −8,983…−5,413 |
+Isi berkas juga mencatat protokol praprosesnya:
 
-Cara membuat/mengubah definisi:
-
-```bash
-# lihat rencana (tidak mengubah apa pun)
-python backend/scripts/make_spatial_holdout.py
-# tulis definisi (ambang lain, mis. 113.5)
-python backend/scripts/make_spatial_holdout.py --lon-min 113.5 --write
-# salin file ke processed/patches/test/{hr,lr} (opsional, butuh disk)
-python backend/scripts/make_spatial_holdout.py --lon-min 113.0 --write --materialize
+```json
+{ "patch": 256, "lr_patch": 64, "scale": 4,
+  "temp_min": -10.0, "temp_max": 90.0,
+  "lst_valid_k": [250, 345] }
 ```
 
-## Aturan penting (klaim skripsi)
+## Nama patch
 
-1. **Selama patch holdout masih ada di `train`/`val`, angka apa pun BUKAN uji buta.**
-   Model sudah "melihat" wilayah timur saat training → generalisasi ke wilayah itu belum teruji.
-2. Untuk klaim generalisasi: keluarkan patch holdout dari `train`/`val`, latih ulang, baru evaluasi `--split test`.
-3. Angka resmi yang dipakai sekarang (`final_results_val_full.json`, 57,04 dB) adalah
-   **split val (2024)** — bukan holdout. Selalu beri label itu di laporan.
-4. Perubahan protokol split = keputusan riset → catat sebagai DEC di Decision Log dan minta persetujuan pembimbing.
+`{Area}_{YYYY-MM-DD}_r{row:05d}c{col:05d}`, mis. `EastJava_2021-07-25_r02944c00000`.
 
-## Peta nama patch → koordinat
+- `row`/`col` = indeks patch pada grid 256 piksel, bukan koordinat.
+- Area: `WestJava` (latih), `CentralJava` (validasi), `EastJava` (uji).
 
-Nama patch: `{scene_id}_r{row:04d}c{col:04d}`.
-Titik pusat patch: `lon = 105,0 + (col*96 + 48) * 0,000269495`, `lat = −5,40 − (row*96 + 48) * 0,000269495`
-(semua scene memakai grid bersama hasil clip AOI Jawa). Terverifikasi: patch vs scene MAE = 0,0 pada piksel valid.
+## Berkas lain di folder ini
+
+`spatial_holdout.json` berasal dari **dataset lama** (Landsat 9, 58.872 patch, protokol
+holdout lon ≥ 113,0 °E) dan **tidak dipakai** oleh pipeline dataset EE. Berkas itu
+dipertahankan sebagai jejak protokol lama; jangan dipakai untuk eksperimen baru.
+
+## Aturan
+
+1. Mengubah split = keputusan riset. Catat sebagai keputusan di `docs/decision_log.md`
+   dan minta persetujuan pembimbing (lihat DEC-022…DEC-026).
+2. Jangan mengevaluasi pada split yang patch-nya juga ada di latih. Untuk data ini,
+   pembagian per provinsi sudah menjamin hal itu.
+3. Angka resmi hanya boleh dihitung dari split `test` (Jawa Timur, 904 patch).
+   Angka pada subset kecil (mis. `dataset/uji_verifikasi/`, 30 patch) hanya untuk
+   memeriksa bahwa program berjalan — bukan untuk dilaporkan.

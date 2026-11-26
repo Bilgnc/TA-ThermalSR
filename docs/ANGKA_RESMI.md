@@ -8,9 +8,8 @@ split **spasial per provinsi**.
 Seluruh nilai di bawah diambil dari `results/exp_004/analisis_bab4.json` dan
 `results/exp_004/eval_*.json`.
 
-> Versi dataset lama (Landsat 9, QA_PIXEL) sudah diarsipkan:
-> `docs/_ARSIP_ANGKA_RESMI_dataset_lama_20261031.md` dan
-> `docs/_ARSIP_ANGKA_RESMI_20261029.md`. **Jangan dikutip untuk laporan.**
+> Versi dataset lama (Landsat 9, QA_PIXEL) sudah diarsipkan di repo kerja dan
+> **tidak disertakan** di repository publikasi. **Jangan dikutip untuk laporan.**
 
 ---
 
@@ -146,7 +145,7 @@ terhadap bicubic, menang di seluruh patch pada ketiga seed. Rentang antar-seed
 
 | Angka | Asal | Status |
 |---|---|---|
-| 60,046 / 58,214 dB | dataset lama Landsat 9, QA_PIXEL, 24.593 patch | **arsip** — `docs/_ARSIP_ANGKA_RESMI_dataset_lama_20261031.md` |
+| 60,046 / 58,214 dB | dataset lama Landsat 9, QA_PIXEL, 24.593 patch | **arsip** (repo kerja) |
 | 57,78 / 59,77 dB (+1,99) | protokol DN-only, 2026-10-29 | **arsip** |
 | 51,74 / 57,04 dB (+5,30) | protokol subsampling, Oktober 2026 | **arsip** |
 | 55,565 dB | exp_002 (loss gabungan + Adam, lr 1×10⁻⁴, 43 epoch) | **superseded** oleh exp_004 |
