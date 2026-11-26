@@ -79,6 +79,8 @@ EXTRA = [
     "docs/analisa_ekspor_v2_20261120.md",
     "docs/hasil_exp_002_exp_003_20261117.md",
     "docs/hasil_exp_004_20261118.md",
+    "docs/hasil_multi_seed_20261126.md",
+    "backend/scripts/analisis_multi_seed.py",
     "docs/perbandingan_arsitektur_EE_20261118.md",
     "docs/decision_log.md",
     "docs/audit_keseluruhan_20261125.md",
@@ -91,6 +93,9 @@ EXTRA = [
     "tests/test_qa_sidecar_portability.py",
     # penjaga integritas sitasi naskah (dibuat 2026-11-25)
     "tests/test_paper_citations.py",
+    # penjaga multi-seed (tahap 12)
+    "tests/test_multi_seed_guard.py",
+    "tests/test_multi_seed_report.py",
     # indeks 45 skrip (dibuat 2026-11-25)
     "backend/scripts/README.md",
     # berkas kelengkapan repo (tahap 6)
@@ -114,6 +119,14 @@ RESULTS = [
     "results/exp_004/eval_cmp_espcn.json",
     "results/exp_004/eval_cmp_vdsr.json",
     "results/exp_004/per_patch_test.npz",
+    # pengulangan multi-seed (tahap 12)
+    "results/exp_004/multi_seed.json",
+    "results/exp_004/eval_test_s42.json",
+    "results/exp_004/eval_test_s43.json",
+    "results/exp_004/eval_test_s44.json",
+    "results/exp_004/per_patch_s42.npz",
+    "results/exp_004/per_patch_s43.npz",
+    "results/exp_004/per_patch_s44.npz",
     "results/exp_002/eval_test.json",
     "results/exp_003/eval_test.json",
 ]

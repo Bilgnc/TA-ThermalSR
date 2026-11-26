@@ -189,6 +189,7 @@ Lampiran
 | Tabel 4.5 | PSNR per tanggal uji (5 tanggal, Jawa Timur) | … |
 | Tabel 4.6 | Tiga patch representatif | … |
 | Tabel 4.7 | Perbandingan ukuran model dan biaya | … |
+| Tabel 4.8 | Pengulangan model utama pada tiga seed | … |
 
 ## i. Daftar Gambar
 
@@ -1690,16 +1691,20 @@ Yang sebanding adalah **selisih terhadap baseline pada protokol yang sama** dan
 5. **Cakupan tidak merata.** Jawa Tengah (split validasi) hanya 10–13% area sampel yang
    terwakili, dan 69,6% patch uji berasal dari satu tanggal. Generalisasi spasial belum
    diuji.
-6. **Satu seed.** Seluruh angka berasal dari seed 42. Selisih di bawah ±0,5 dB belum
-   layak disebut signifikan tanpa pengulangan; ini berlaku untuk perbandingan antar
-   resep, bukan untuk perbandingan terhadap baseline.
+6. **Seed tunggal pada model pembanding.** Model utama sudah diulang pada tiga seed
+   (§4.9.7: 55,583 ± 0,006 dB, selisih +1,516 ± 0,006 dB, menang di seluruh patch pada
+   ketiga seed). Yang masih satu kali adalah ESPCN, VDSR, dan EDSR — selisih antar-
+   arsitektur karena itu masih mengandung ketidakpastian seed masing-masing. Untuk model
+   utama sendiri, selisih 0,006 dB antar-seed membuat keunggulan terhadap bicubic tidak
+   dapat dijelaskan oleh pemilihan seed.
 7. **Satu musim per tahun.** Lima tanggal per area, semuanya pada musim kemarau
    (Juli–September). Variasi musim hujan tidak terwakili.
 
 ### 4.9.6 Ancaman terhadap validitas
 
-**Validitas internal.** Perbandingan memakai dataset, split, degradasi, dan seed yang
-sama. Yang tidak sepenuhnya setara: (a) model pembanding memakai learning rate 1×10⁻⁴ +
+**Validitas internal.** Perbandingan memakai dataset, split, dan degradasi yang sama;
+seed juga sama (42) untuk seluruh metode pada Tabel 4.2, dan model utama sudah diperiksa
+ketahanannya pada tiga seed (§4.9.7). Yang tidak sepenuhnya setara: (a) model pembanding memakai learning rate 1×10⁻⁴ +
 *gradient clipping* karena 5×10⁻⁴ membuat EDSR divergen — pengecualian yang
 didokumentasikan, bukan perlakuan diam-diam; (b) VDSR berhenti pada 17 epoch karena
 *early stopping*, sedangkan model lain 30–50 epoch. Keduanya membatasi klaim pada
@@ -1719,6 +1724,49 @@ level patch.
 **Validitas konstruk.** PSNR, SSIM, dan MAE mengukur kedekatan piksel, bukan kegunaan
 informasi bagi pengguna. Karena itu bab ini menyertakan analisis tekstur, studi kasus,
 dan pembatasan resolusi *native* TIRS, bukan hanya tabel metrik.
+
+### 4.9.7 Ketahanan terhadap Seed Inisialisasi
+
+Pertanyaan yang wajar diajukan penguji: apakah keunggulan **+1,5 dB** adalah sifat model,
+atau kebetulan satu undian inisialisasi? Untuk menjawabnya, pelatihan diulang dengan tiga
+seed (42, 43, 44), resep identik (L1 + AdamW + 5×10⁻⁴), split dan degradasi yang sama.
+Setiap seed menulis ke folder checkpoint terpisah agar hasil utama tidak tertimpa, dan
+ketiga berkasnya terbukti berbeda (SHA-256 berbeda, epoch terbaik 19, 10, 15).
+
+**Tabel 4.8** Pengulangan model utama pada tiga seed (904 patch uji yang sama)
+
+| Seed | Epoch terbaik | PSNR (dB) | Δ vs bicubic | SSIM | MAE (°C) | Menang vs bicubic |
+|---:|---:|---:|---:|---:|---:|---:|
+| 42 | 19 | 55,579 | +1,513 | 0,9904 | 0,1686 | 100 % |
+| 43 | 10 | 55,580 | +1,513 | 0,9904 | 0,1683 | 100 % |
+| 44 | 15 | 55,590 | +1,523 | 0,9904 | 0,1681 | 100 % |
+| **Rerata** | — | **55,583** | **+1,516** | **0,9904** | **0,1683** | **100 %** |
+| **Simpangan baku** | — | **0,006** | **0,006** | **0,0000** | **0,0002** | **0** |
+
+Baseline bicubic tetap **54,067 dB** karena tidak melalui pelatihan; semua seed
+membandingkannya pada patch yang sama.
+
+Yang dapat disimpulkan:
+
+1. **Keunggulan stabil, bukan kebetulan.** Selisih terhadap bicubic +1,516 ± 0,006 dB,
+   dengan rentang antar-seed hanya **0,010 dB** (55,579–55,590). Nilai terendah
+   (+1,513 dB) tetap jauh di atas nol.
+2. **Kemenangan menyeluruh, bukan rata-rata.** Ketiga seed menang pada **seluruh 904 patch**
+   (100 %). Tidak ada seed yang menang di sebagian patch saja lalu menutupinya dengan
+   kemenangan besar di patch lain.
+3. **Ukuran yang dilaporkan tetap sah.** Angka resmi (Tabel 4.2) memakai seed 42 — dipilih
+   sebelum pengulangan ini dijalankan, bukan dipilih karena hasilnya terbaik. Kebetulan
+   seed 44 memberi PSNR 55,590 dB, tertinggi di antara ketiganya; angka itu **tidak**
+   dipakai sebagai angka utama justru karena alasan ini.
+4. **Sebaran sangat kecil dibanding selisih antar-arsitektur.** Simpangan baku 0,006 dB jauh
+   lebih kecil daripada jarak model utama ke EDSR (+1,298 dB), sehingga urutan
+   arsitektur pada Tabel 4.2 tidak berubah oleh pemilihan seed.
+
+Pengulangan ini **tidak** menghapus batasan pada §4.9.5 butir 6: model pembanding
+(ESPCN, VDSR, EDSR) tetap dilatih satu kali. Karena itu klaim yang dibuat terbatas pada
+model utama, sedangkan selisih antar-arsitektur masih mengandung ketidakpastian seed
+masing-masing model pembanding.
+
 
 ## 4.10 Implikasi Praktis
 
@@ -1750,6 +1798,9 @@ dan pembatasan resolusi *native* TIRS, bukan hanya tabel metrik.
 6. Seluruh selisih signifikan secara statistik pada level patch, tetapi signifikansi
    dibatasi pada level patch karena patch tidak sepenuhnya independen (5 tanggal,
    3 area).
+7. Keunggulan tersebut **tidak bergantung pada satu seed**: tiga pengulangan memberi
+   55,583 ± 0,006 dB (selisih +1,516 ± 0,006 dB), menang di seluruh 904 patch
+   pada ketiga seed, dengan rentang antar-seed hanya 0,010 dB.
 
 ---
 
@@ -1801,7 +1852,10 @@ patch dan keuntungan model hanya **ρ = +0,055**, artinya keuntungan bersifat
 model paling membantu di area bertekstur tinggi karena itu **tidak dipertahankan**
 pada penelitian ini. Model juga **tidak** lebih jarang jatuh pada patch sulit
 (simpangan baku PSNR 10,35 dB berbanding 10,34 dB pada bicubic); keunggulannya berupa
-pergeseran rata-rata yang konsisten.
+pergeseran rata-rata yang konsisten. Keunggulan itu juga **tidak bergantung pada satu
+undian inisialisasi**: tiga pengulangan dengan seed berbeda (42, 43, 44) memberi
+**55,583 ± 0,006 dB** dengan selisih **+1,516 ± 0,006 dB** terhadap bicubic, dan menang
+di seluruh 904 patch pada ketiga seed — rentang antar-seed hanya 0,010 dB (§4.9.7).
 
 **Kelima, hasil dapat disajikan dan rantai penelitian dapat direproduksi.** Purwarupa
 Streamlit menampilkan hasil SR per ubin, peta selisih terhadap HR, dan metrik tile,
@@ -1835,9 +1889,10 @@ dioptimalkan oleh MSE — tidak terbukti pada data ini.
    Karena baseline bicubic memakai kernel yang sama, perbaikan yang terukur wajar
    berskala kecil; pada degradasi nyata keunggulan model kemungkinan lebih besar, tetapi
    hal itu belum diuji.
-5. **Satu seed dan satu musim per tahun.** Seluruh angka berasal dari seed 42 dan lima
-   tanggal musim kemarau (Juli–September). Selisih di bawah ±0,5 dB belum layak disebut
-   signifikan antar resep, dan variasi musim hujan tidak terwakili.
+5. **Seed tunggal pada pembanding, dan satu musim per tahun.** Model utama sudah diulang
+   pada tiga seed dengan hasil stabil (55,583 ± 0,006 dB; §4.9.7), tetapi ESPCN, VDSR, dan
+   EDSR masih dilatih satu kali. Seluruh data juga berasal dari lima tanggal musim kemarau
+   (Juli–September), sehingga variasi musim hujan tidak terwakili.
 6. **Perlakuan pembanding tidak sepenuhnya setara.** Model pembanding memakai learning
    rate 1×10⁻⁴ dan *gradient clipping* 1,0 karena pada 5×10⁻⁴ EDSR divergen; VDSR
    berhenti pada 17 epoch karena *early stopping*. Pengecualian ini membatasi klaim pada
@@ -1861,11 +1916,12 @@ tercakup; dan (c) menyertakan **band mentah** `SR_B4`, `SR_B5`, `ST_B10`, dan
 persetujuan atas definisi "satu tanggal". Dengan band mentah, NDVI dapat dihitung ulang
 dengan benar dan masking berbasis QA_PIXEL dapat diaktifkan kembali.
 
-**Untuk penguatan klaim.** Tiga langkah berbiaya rendah: (a) **pengulangan multi-seed**
-(minimal tiga seed) agar dapat dilaporkan rerata ± simpangan baku; (b) **validasi
-silang spasial** antar provinsi (tiga lipatan) agar angka tidak bergantung pada satu
-pembagian; dan (c) **evaluasi pada degradasi nyata**, misalnya LR yang diturunkan dari
-resolusi asli TIRS, untuk menguji apakah keunggulan bertahan di luar protokol sintetik.
+**Untuk penguatan klaim.** Tiga langkah, dua di antaranya berbiaya rendah:
+(a) **pengulangan multi-seed untuk model pembanding** — model utama sudah dilakukan
+(§4.9.7), pembanding belum, dan itu yang paling cepat ditutup; (b) **validasi silang
+spasial** antar provinsi (tiga lipatan) agar angka tidak bergantung pada satu pembagian;
+dan (c) **evaluasi pada degradasi nyata**, misalnya LR yang diturunkan dari resolusi asli
+TIRS, untuk menguji apakah keunggulan bertahan di luar protokol sintetik.
 
 **Untuk pengembangan model.** Dua arah paling menjanjikan: (a) menambahkan **kanal
 pemandu pada resolusi LR** (mis. NDVI yang didegradasi ke 64×64, bukan NDVI 30 m) agar

@@ -68,6 +68,10 @@ def main() -> None:
                     choices=["residual", "espcn", "vdsr", "edsr"],
                     help="arsitektur model; 'residual' = ResidualThermalSR (model utama)")
     ap.add_argument("--device", default=None)
+    ap.add_argument("--dump-per-patch", default=None, metavar="NPZ",
+                    help="Simpan metrik per patch (psnr/ssim/mae untuk setiap metode) "
+                         "ke berkas .npz. Dipakai untuk membandingkan beberapa seed "
+                         "dengan metode yang sama, termasuk menghitung win-rate.")
     args = ap.parse_args()
 
     with open(args.config, encoding="utf-8") as fh:
@@ -188,6 +192,17 @@ def main() -> None:
     with open(out, "w", encoding="utf-8") as fh:
         json.dump(result, fh, indent=2)
     print(f"\nJSON: {out}")
+
+    if args.dump_per_patch:
+        import numpy as np
+        os.makedirs(os.path.dirname(args.dump_per_patch) or ".", exist_ok=True)
+        isi: dict[str, "np.ndarray"] = {}
+        for nama, d in scores.items():
+            for kunci, nilai in d.items():
+                isi[f"{nama}_{kunci}"] = np.asarray(nilai, dtype=np.float64)
+        np.savez_compressed(args.dump_per_patch, **isi)
+        print(f"per-patch NPZ: {args.dump_per_patch} "
+              f"({len(scores['model']['psnr'])} patch × {len(scores)} metode)")
 
 
 if __name__ == "__main__":

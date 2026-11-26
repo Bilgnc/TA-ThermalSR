@@ -123,6 +123,15 @@ Naskah: `Obsidian/10_Paper/Laporan TA - LENGKAP (Dataset EE).md`
 
 ---
 
+## Pengulangan multi-seed (tahap 12, 2026-11-26)
+
+Model utama diulang pada 3 seed (resep identik, split uji sama, 904 patch):
+**55,583 ± 0,006 dB** PSNR, selisih **+1,516 ± 0,006 dB**
+terhadap bicubic, menang di seluruh patch pada ketiga seed. Rentang antar-seed
+0,010 dB. Tabel lengkap + artefak: `results/exp_004/multi_seed.json` ·
+`docs/hasil_multi_seed_20261126.md` · naskah §4.9.7. Pembanding masih satu seed.
+
+
 ## Cara menambah angka baru
 
 1. Jalankan evaluasi dengan `--config configs/exp_004.yaml` (bukan `evaluate_final.py`

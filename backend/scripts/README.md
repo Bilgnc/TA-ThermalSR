@@ -1,6 +1,6 @@
 # `backend/scripts/` — indeks skrip
 
-45 skrip. Hanya **sembilan** yang membentuk rantai utama penelitian ini; sisanya
+46 skrip. Hanya **sembilan** yang membentuk rantai utama penelitian ini; sisanya
 adalah alat pendukung atau skrip dataset lama yang masih dipertahankan.
 
 > **Rantai utama (dataset EE):** `qa_ee_exports.py` → `preprocess_ee_patches.py` →
@@ -17,9 +17,10 @@ adalah alat pendukung atau skrip dataset lama yang masih dipertahankan.
 |---|---|---|
 | `qa_ee_exports.py` | audit dataset mentah: cakupan, NDVI, satuan, jumlah patch | `outputs/qa_ee_dataset.json` |
 | `preprocess_ee_patches.py` | adaptor dataset EE → patch `.npy` (LST K→°C, mask 250–345 K, HR 256, LR 64) | `dataset/processed/ee_patches_256/` |
-| `train_exp_001.py` | trainer generik via `--config` (dipakai exp_001…exp_004) | `outputs/checkpoints/<exp>/` |
-| `evaluate_ee_patches.py` | evaluasi bermask: model + nearest/bilinear/bicubic | `results/<exp>/eval_*.json` |
+| `train_exp_001.py` | trainer generik via `--config` (dipakai exp_001…exp_004); `--seed` wajib disertai `--checkpoint-dir` | `outputs/checkpoints/<exp>/` |
+| `evaluate_ee_patches.py` | evaluasi bermask: model + nearest/bilinear/bicubic; `--dump-per-patch` menyimpan metrik per patch | `results/<exp>/eval_*.json` |
 | `analisis_ee_bab4.py` | Wilcoxon berpasangan, analisis tekstur, per tanggal, biaya | `results/exp_004/analisis_bab4.json` |
+| `analisis_multi_seed.py` | agregasi 3 seed: rerata, simpangan baku, rentang | `results/exp_004/multi_seed.json` |
 | `gambar_bab4_ee.py` | Gambar 4.1–4.3 (kurva, perbandingan, distribusi selisih) | `Obsidian/10_Paper/gambar/*_ee.png` |
 
 ## 2. Model pembanding (Bab IV)

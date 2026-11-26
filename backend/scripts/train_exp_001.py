@@ -73,6 +73,10 @@ def main():
     parser.add_argument("--allow-overwrite", action="store_true",
                         help="Izinkan run pendek (<= 2 epoch) menulis ke folder "
                              "checkpoint yang sudah berisi best_model.pth.")
+    parser.add_argument("--seed", type=int, default=None,
+                        help="Override config.seed. Dipakai untuk pengulangan "
+                             "multi-seed: setiap seed WAJIB memakai --checkpoint-dir "
+                             "terpisah agar hasil utama tidak tertimpa.")
     args = parser.parse_args()
 
     # Load config
@@ -86,6 +90,21 @@ def main():
         config["training"]["batch_size"] = args.batch_size
     if args.checkpoint_dir is not None:
         config["training"]["checkpoint_dir"] = args.checkpoint_dir
+
+    # PENGAMAN multi-seed: `--seed` WAJIB disertai `--checkpoint-dir` terpisah.
+    # Tanpa ini, pengulangan seed akan menulis best_model.pth ke folder run utama
+    # dan menghapus hasil resmi exp_004 (epoch 19, PSNR 55,579 dB) — dilarang
+    # AGENTS.md butir 4. Diperiksa SEBELUM pengaman uji-cepat di bawah, karena
+    # `--epochs 1` akan memicu pengaman itu lebih dulu dan menutupi masalah ini.
+    if args.seed is not None and args.checkpoint_dir is None:
+        print("=" * 60)
+        print("DITOLAK: --seed dipakai tanpa --checkpoint-dir.")
+        print("Pengulangan seed akan menimpa best_model.pth run utama.")
+        print()
+        print("Pakai folder terpisah, mis.:")
+        print(f"  --seed {args.seed} --checkpoint-dir outputs/checkpoints/exp_004_s{args.seed}")
+        print("=" * 60)
+        sys.exit(2)
 
     # PENGAMAN: uji cepat (<= 2 epoch) tidak boleh menimpa checkpoint resmi.
     # Kejadian nyata: run uji 1 epoch menimpa best_model.pth epoch 38 karena
@@ -106,6 +125,9 @@ def main():
         sys.exit(2)
 
     seed = config.get("seed", 42)
+    if args.seed is not None:
+        seed = args.seed
+        print(f"[SEED OVERRIDE] seed config diganti {config.get('seed', 42)} → {seed}")
     print("=" * 60)
     print("TRAINING EXP_001 — Thermal Image Super Resolution")
     print("=" * 60)

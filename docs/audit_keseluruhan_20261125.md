@@ -21,7 +21,87 @@
 | 7 | **`requirements.txt` diperbaiki; `pytest.ini` bersih; `python_requires` 3.10; tes penjaga paritas** | ✅ 2026-11-25 |
 | 8 | **CI GitHub Actions; menemukan & memperbaiki bug portabilitas Linux** | ✅ 2026-11-25 |
 | 10 | **Label ARSIP pada 13 dokumen lama; Status Dashboard diperbaiki** | ✅ 2026-11-25 |
-| 12 | Pengulangan 3 seed model utama | ⬜ belum |
+| 12 | **Pengulangan 3 seed: 55,583 ± 0,006 dB; keunggulan terbukti stabil** | ✅ 2026-11-26 |
+
+### Tahap 12 — pengulangan tiga seed
+
+Pertanyaan yang dijawab: apakah keunggulan **+1,51 dB** adalah sifat model, atau
+kebetulan satu undian inisialisasi? Sebelumnya seluruh angka berasal dari **satu seed
+(42)**, dan itu disebut sendiri sebagai keterbatasan di §4.9.5 butir 6.
+
+#### Prasyarat: skrip latih tidak punya opsi `--seed`
+
+`backend/scripts/train_exp_001.py` hanya membaca `seed` dari config. Menambah opsi itu
+ternyata membuka risiko yang lebih besar daripada manfaatnya: `--seed 43` tanpa
+`--checkpoint-dir` akan menulis `best_model.pth` ke folder run utama dan **menghapus
+hasil resmi exp_004** (epoch 19, PSNR 55,579 dB) — tepat yang dilarang AGENTS.md
+butir 4.
+
+Karena itu `--seed` ditambahkan **bersama penjaganya**: tanpa `--checkpoint-dir`,
+skrip keluar dengan kode 2 dan menyarankan folder `exp_004_s<N>`. Dijaga
+`tests/test_multi_seed_guard.py` (3 tes).
+
+Penjaga itu sempat **tidak berfungsi** dan ketahuan dari tesnya sendiri: ditaruh
+setelah pengaman uji-cepat, sehingga `--epochs 1` memicu pengaman lain lebih dulu
+("folder checkpoint sudah berisi best_model.pth") dan pesan yang keluar bukan pesan
+penjaga seed. Setelah dipindah ke sebelum pengaman itu, tes menangkap pesan yang benar.
+
+#### Hasil
+
+| Seed | Epoch terbaik | PSNR | Δ vs bicubic | SSIM | MAE (°C) | Menang |
+|---:|---:|---:|---:|---:|---:|---:|
+| 42 | 19 | 55,579 | +1,513 | 0,9904 | 0,1686 | 100 % |
+| 43 | 10 | 55,580 | +1,513 | 0,9904 | 0,1683 | 100 % |
+| 44 | 15 | 55,590 | +1,523 | 0,9904 | 0,1681 | 100 % |
+| **Rerata** | — | **55,583** | **+1,516** | **0,9904** | **0,1683** | **100 %** |
+| **Std (ddof=1)** | — | **0,006** | **0,006** | **0,00002** | **0,0002** | **0** |
+
+Rentang antar-seed **0,010 dB**; delta terendah **+1,513 dB**. Ketiga checkpoint
+berbeda (SHA-256 berbeda; epoch terbaik 19/10/15), jadi seed benar-benar berpengaruh —
+hasilnya identik karena modelnya memang stabil, bukan karena seed diabaikan.
+
+Dua hal yang dijaga secara sadar:
+
+1. **Seed 42 tetap jadi angka resmi**, meski seed 44 kebetulan tertinggi (55,590).
+   Memilih seed terbaik sesudah melihat hasil adalah cara halus membesar-besarkan
+   angka; alasan itu ditulis di naskah §4.9.7 supaya terbaca penguji.
+2. **Yang tidak diklaim tetap tidak diklaim.** Pembanding (ESPCN/VDSR/EDSR) masih
+   satu seed, jadi selisih antar-arsitektur masih mengandung ketidakpastian seed
+   masing-masing. §4.9.5 butir 6 dan Bab V butir 5 diperbarui: dari "satu seed"
+   menjadi "seed tunggal pada pembanding".
+
+#### Reproduksibilitas ikut diperiksa
+
+Seed 42 dievaluasi **ulang** ke berkas baru (`eval_test_s42.json`) — bukan menimpa
+`eval_test.json` resmi. Hasilnya **+1,5125 dB**, identik dengan angka resmi (+1,513).
+Itu sekaligus bukti evaluasi deterministik pada mesin yang sama.
+
+#### Perubahan pendukung
+
+| Berkas | Perubahan |
+|---|---|
+| `backend/scripts/train_exp_001.py` | opsi `--seed` + penjaga wajib `--checkpoint-dir` |
+| `backend/scripts/evaluate_ee_patches.py` | opsi `--dump-per-patch` (metrik per patch → npz) |
+| `backend/scripts/analisis_multi_seed.py` | **baru** — agregasi rerata/std/rentang → `multi_seed.json` |
+| `tests/test_multi_seed_guard.py` | **baru** — 3 tes penjaga penimpaan |
+| `tests/test_multi_seed_report.py` | **baru** — 4 tes: angka dokumen & naskah harus sama dengan artefak |
+| `docs/hasil_multi_seed_20261126.md` | **baru** — laporan lengkap + yang tidak diklaim |
+| naskah §4.9.7 + Tabel 4.8 | **baru** — ketahanan terhadap seed |
+| naskah §4.9.5, §4.9.6, §4.11, §5.1, §5.3 | diperbarui agar klaim sesuai hasil baru |
+| `Obsidian/09_Results/ANGKA RESMI.md`, `docs/ANGKA_RESMI.md` | blok multi-seed |
+| 4 catatan `08_Experiments/*exp_004_20261126*` | diberi penanda "pengulangan seed, bukan angka utama" |
+
+#### Kesalahan yang terjadi saat pengerjaan
+
+- Menyisipkan blok naskah dengan titik desimal (`55.583`) padahal naskah memakai koma;
+  diperbaiki dengan daftar penggantian eksplisit agar nomor bagian (`4.9.7`, `Tabel 4.2`)
+  tidak ikut berubah.
+- Versi pertama blok ANGKA RESMI memakai `replace('.', ',')` pada seluruh teks,
+  sehingga `multi_seed.json` menjadi `multi_seed,json` dan titik akhir kalimat menjadi
+  koma. Ditulis ulang dengan pemformatan angka eksplisit.
+- Waktu/epoch seed 44 sempat ditulis 345 s / epoch 20 dari ingatan; log menunjukkan
+  **334,5 s / epoch 25**. Dikoreksi setelah membaca log.
+
 | C9 + susulan | **Subbab 2.8–2.10 dipindahkan ke naskah final; Tabel 2.1 & 2.2 ditambahkan** | ✅ 2026-11-25 |
 | C10 | **Sitasi [24]–[26] (RCAN, SwinIR, SRGAN) ditambahkan; tes penjaga sitasi** | ✅ 2026-11-25 |
 
@@ -1041,7 +1121,7 @@ mati saat pembersihan.
 | 9 | Lengkapi Daftar Tabel (Tabel 3.5), ganti nama `gambar_4_5_gui.png` → `gambar_4_4_gui.png` | nol | 5 menit |
 | 10 | Beri label ARSIP pada 9 dokumen bernaskah lama yang masih memuat angka 60,05 | nol | 10 menit |
 | 11 | Tambah `backend/scripts/README.md` (peta 81 skrip → peran) | nol | 30 menit |
-| 12 | Jalankan 3 seed untuk model utama | rendah | 30 menit mesin |
+| 12 | Jalankan 3 seed untuk model utama | **selesai** | 12 menit mesin (342 + 335 s) |
 
 ---
 
