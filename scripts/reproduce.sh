@@ -49,6 +49,13 @@ if [ "$MODE" = "cek" ]; then
     if [ -e "$f" ]; then echo "  ADA        $f"; else echo "  TIDAK ADA  $f"; rc=1; fi
   done
   echo
+  if [ ! -f dataset/processed/ee_patches_256/manifest.json ]; then
+    echo "Catatan: dataset penuh (1,5 GB) memang tidak disertakan di repository ini."
+    echo "         Untuk memeriksa bahwa program berjalan tanpa dataset, pakai:"
+    echo "           python scripts/verifikasi_cepat.py"
+    echo "         Skrip itu memakai subset 30 patch di dataset/uji_verifikasi/ (±5 detik)."
+    echo
+  fi
   echo "Jalankan tanpa --cek untuk mereproduksi dari awal."
   exit $rc
 fi

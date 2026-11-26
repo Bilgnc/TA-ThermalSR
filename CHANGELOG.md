@@ -8,6 +8,43 @@ Alasan berkas ini ada: angka resmi penelitian pernah **berubah** (dataset lama 6
 dataset EE 55,579 dB). Tanpa catatan, tidak ada cara mengetahui kapan angka berubah dan
 mengapa. Setiap perubahan angka wajib dicatat di sini **dan** di `docs/ANGKA_RESMI.md`.
 
+## [2026-11-26] — repo publikasi: paket verifikasi, pembersihan, dan temuan bug GUI
+
+### Ditambahkan
+- **Paket verifikasi di repo publikasi**: 4 checkpoint (37 MB) + subset **30 patch uji**
+  (10 MB) + `scripts/verifikasi_cepat.py`. Tanpa ini, orang yang meng-clone hanya
+  melihat "Checkpoint tidak ditemukan" dan tidak dapat menjalankan apa pun.
+- `docs/DATASET.md` — isi dataset, hasil, dan **8 keterbatasan** dengan bukti, termasuk
+  penegasan bahwa **peta mosaik seluruh Pulau Jawa tidak dapat dibuat** (tiap berkas
+  hanya irisan satu scene WRS).
+- README repo publikasi ditulis ulang: bagian **"Mulai cepat — verifikasi dalam 3 menit"**
+  di depan, ringkasan dataset + tabel keterbatasan, urutan pemeriksaan untuk pembimbing.
+- `training_history.json` exp_004 (4,6 KB) disertakan agar kurva loss tampil di GUI.
+- Deskripsi repo GitHub + topik (landsat-8, thermal-remote-sensing, residual-cnn, dll.).
+
+### Diubah
+- `.gitattributes` repo kerja: normalisasi LF + penanda biner (lihat entri tahap 10).
+- `frontend/app_hasil_ee.py`: fallback ke `dataset/uji_verifikasi/` bila dataset penuh
+  tidak ada, dengan banner "Mode verifikasi (subset)".
+- `scripts/reproduce.sh --cek`: memberi petunjuk memakai `verifikasi_cepat.py` bila
+  dataset penuh tidak ada.
+
+### Diperbaiki
+- **GUI crash** `ValueError: list.index(x): x not in list` — terjadi bila
+  `per_patch_*.npz` berisi 904 entri sementara folder data hanya 30 patch (kasus subset).
+  Sekarang jatuh ke patch pertama + caption penjelasan.
+- **Penjaga tes salah sasaran**: `test_figure_perbandingan_menyimpan_jejak_angka`
+  di-skip berdasarkan checkpoint exp_004, padahal `make_comparison_figure.py` memakai
+  checkpoint dataset lama. Begitu exp_004 ada, tes berhenti di-skip lalu gagal.
+- `dataset/splits/README.md` masih menggambarkan split dataset lama (32.616/26.256,
+  57,04 dB) — ditulis ulang untuk dataset EE.
+
+### Dihapus dari repo publikasi (62 berkas, bukan dari repo kerja)
+Naskah TA (`docs/paper/`), audit internal, arsip angka lama, dokumen permohonan ekspor
+ulang, `dataset_rebuild_bicubic.md`, screenshot GUI lama, `notebooks/`,
+`scripts/demo_package/`, 2 skrip QA_PIXEL lama, 41 JSON metadata Landsat 9, dan
+`spatial_holdout.json`. Alasan: repo publikasi berisi program, bukan laporan.
+
 ## [2026-11-26] — pengulangan seed, integritas sitasi, dan alat pemeriksaan
 
 ### Ditambahkan
