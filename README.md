@@ -248,7 +248,7 @@ hilang.
 
 Pada mesin yang lengkap (punya dataset dan checkpoint) hasilnya **336 passed**.
 
-CI (Linux, CPU) menghasilkan **294 passed, 42 skipped**; selisih satu tes adalah uji CUDA
+CI (Linux, CPU) menghasilkan **300 passed, 36 skipped**; selisih satu tes adalah uji CUDA
 yang berjalan di mesin ber-GPU.
 
 ---
