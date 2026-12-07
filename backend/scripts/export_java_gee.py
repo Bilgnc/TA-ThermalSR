@@ -30,8 +30,8 @@ import ee
 # --------------------------------------------------------------------------- #
 
 # Project GCP yang dipakai Earth Engine. Bisa ditimpa env GEE_PROJECT.
-# 2026-10-29: akun lama (hibatullahbila59) kena pembatasan layanan; pindah ke
-# project "thermal-ta" dengan akun bilalhibatultul@gmail.com.
+# Akun Earth Engine yang dipakai tidak dicantumkan di repository; pakai akun
+# Anda sendiri dan sesuaikan GEE_PROJECT di .env.
 PROJECT_ID = os.environ.get("GEE_PROJECT", "thermal-ta")
 DRIVE_FOLDER = "ThermalSR_Java"
 SCALE_LANDSAT = 30  # 30m native Landsat resolution
