@@ -397,13 +397,17 @@ yang disimpan terpisah, dan di [`CHANGELOG.md`](CHANGELOG.md) untuk riwayat peru
 
 ## 11. Akses dan lisensi
 
-Repository ini **privat**. Akses diberikan hanya kepada pemilik dan pembimbing yang
-ditambahkan sebagai *collaborator*. Kode disediakan untuk keperluan akademik dan
-verifikasi kesesuaian implementasi dengan persamaan pada paper rujukan.
-Dataset Landsat 8 Collection 2 Level-2 bersifat terbuka (USGS *public domain*).
+Repository ini **publik** sejak 7 Desember 2026. Kode disediakan untuk keperluan akademik
+dan verifikasi kesesuaian implementasi dengan persamaan pada paper rujukan. Dataset
+Landsat 8 Collection 2 Level-2 bersifat terbuka (USGS *public domain*).
 Lisensi kode: MIT ([`LICENSE`](LICENSE)); batas cakupan di [`NOTICE.md`](NOTICE.md).
 
-**Untuk pembimbing — urutan pemeriksaan yang disarankan:**
+Paket eksperimen (kode + dataset siap latih) tersedia di halaman
+[Release `lab-2026-12-03`](../../releases/tag/lab-2026-12-03) dan dapat diunduh tanpa
+login. Dataset pembimbing sendiri tidak disertakan karena ukuran dan hak pakai; lihat
+[`docs/DATASET.md`](docs/DATASET.md).
+
+**Urutan pemeriksaan yang disarankan:**
 
 1. `python scripts/verifikasi_cepat.py` — pastikan model jalan dan angkanya wajar (±5 detik)
 2. [§5 Pemetaan persamaan → kode](#5-pemetaan-persamaan--kode) — 14 persamaan vs berkas:baris
